@@ -1,0 +1,35 @@
+<div class="app-shell" [class.sidebar-closed]="!sidebarOpen()">
+  <aside class="sidebar" id="sidebar" [hidden]="!sidebarOpen()">
+    <a class="brand" routerLink="/dashboard"><span class="logo-mark" aria-hidden="true"></span><span class="brand-name">StagePilot</span></a>
+    <div class="sidebar-role">{{store.teacher()?'Espace enseignant':'Espace étudiant'}}</div>
+    <nav aria-label="Navigation principale"><ul class="nav-links">
+      @for (item of nav(); track item.id) { <li><a [routerLink]="['/',item.id]" routerLinkActive="active" ariaCurrentWhenActive="page"><span [class]="'icon i-'+item.icon" aria-hidden="true"></span> {{item.title}}</a></li> }
+    </ul></nav>
+    @if (store.csrf(); as csrf) {
+      <form class="sidebar-footer sidebar-logout" method="post" action="/logout" ngNoForm><input type="hidden" name="_csrf" [value]="csrf.token"><button type="submit"><span class="icon i-logout" aria-hidden="true"></span> Déconnexion</button></form>
+    }
+  </aside>
+  <div class="workspace">
+    <header class="topbar">
+      <div class="topbar-leading"><button type="button" class="icon-btn menu-toggle" aria-controls="sidebar" [attr.aria-expanded]="sidebarOpen()" aria-label="Afficher ou masquer le menu" (click)="sidebarOpen.set(!sidebarOpen())"><span class="icon i-menu" aria-hidden="true"></span></button><span>{{title()}}</span></div>
+      <div class="account">
+        <button type="button" class="account-toggle" aria-controls="account-menu" [attr.aria-expanded]="accountOpen()" (click)="accountOpen.set(!accountOpen())"><span class="avatar" aria-hidden="true">{{initials()}}</span><span class="account-text"><span>{{store.name()}}</span><small>{{store.teacher()?'Enseignant':'Étudiant'}}</small></span><span class="icon i-chevron"></span></button>
+        <div class="account-menu" id="account-menu" [hidden]="!accountOpen()"><span>{{store.name()}}</span>
+          @if (store.csrf(); as csrf) { <form action="/logout" method="post" ngNoForm><input type="hidden" name="_csrf" [value]="csrf.token"><button class="menu-logout" type="submit"><span class="icon i-logout"></span> Déconnexion</button></form> }
+        </div>
+      </div>
+    </header>
+    <main class="content">
+      @if (store.notice(); as notice) { <div role="status" [class]="'alert alert-'+(notice.success?'success':'danger')">{{notice.text}}</div> }
+      @if (store.stages().length > 1) {
+        <div id="stage-picker"><label for="stage-select">{{store.teacher()?'Stage de l’étudiant':'Stage sélectionné'}}</label>
+          <select id="stage-select" class="form-control" [value]="store.selected()" [disabled]="store.busy()" (change)="selectStage($event)">
+            @for (s of store.stages(); track s.id) { <option [value]="s.id" [selected]="s.id===store.selected()">{{store.teacher()?s.etudiant+' — '+s.sujet:s.sujet}}</option> }
+          </select>
+        </div>
+      }
+      <router-outlet/>
+    </main>
+  </div>
+</div>
+<app-stage-dialog/>

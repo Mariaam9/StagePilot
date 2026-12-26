@@ -1,0 +1,48 @@
+<div class="meetings-calendar">
+  <section class="surface calendar-main" aria-label="Calendrier des réunions">
+    <div class="calendar-toolbar">
+      <div class="calendar-month-controls">
+        <button type="button" class="btn btn-default icon-btn" data-id="-1" (click)="store.changeMonth(-1)" title="Mois précédent" aria-label="Mois précédent"><span class="icon i-chevron" aria-hidden="true"></span></button>
+        <h2 aria-live="polite">{{monthLabel()}}</h2>
+        <button type="button" class="btn btn-default icon-btn" data-id="1" (click)="store.changeMonth(1)" title="Mois suivant" aria-label="Mois suivant"><span class="icon i-chevron" aria-hidden="true"></span></button>
+      </div>
+      <button type="button" class="btn btn-default calendar-today" (click)="store.calendarDate.set(today)">Aujourd’hui</button>
+    </div>
+    <div class="calendar-scroll"><div class="calendar-grid">
+      @for (name of weekdays; track name) { <div class="calendar-weekday">{{name}}</div> }
+      @for (cell of cells(); track $index) {
+        @if (cell.date) {
+          <div class="calendar-cell" [class.is-selected]="cell.date===store.calendarDate()" [class.is-today]="cell.date===today">
+            <button type="button" class="calendar-day-select" (click)="store.calendarDate.set(cell.date)" [attr.aria-pressed]="cell.date===store.calendarDate()" [attr.aria-current]="cell.date===today?'date':null" [attr.aria-label]="label(cell.date,cell.meetings.length)">
+              <span>{{cell.number}}</span>
+            </button>
+            <div class="calendar-events">
+              @for (meeting of cell.meetings.slice(0,2); track meeting.id) {
+                <button type="button" class="calendar-event" (click)="store.showReunion(meeting)" [title]="meeting.sujet">{{meeting.sujet}}</button>
+              }
+              @if (cell.meetings.length > 2) { <button type="button" class="calendar-more" (click)="store.calendarDate.set(cell.date)">+{{cell.meetings.length-2}} autre(s)</button> }
+            </div>
+          </div>
+        } @else { <div class="calendar-cell calendar-outside" aria-hidden="true"></div> }
+      }
+    </div></div>
+  </section>
+  <section class="surface calendar-agenda" aria-label="Réunions du jour sélectionné">
+    <h2>Réunions du {{selectedLabel()}}</h2>
+    @if (store.teacher() && store.stages().length === 1) { <p class="calendar-context"><span class="icon i-user"></span>{{store.data()?.stage?.etudiant}}</p> }
+    <div class="calendar-day-meetings">
+      @for (meeting of selectedMeetings(); track meeting.id) {
+        <article class="calendar-meeting-card">
+          <h3><span class="icon i-calendar" aria-hidden="true"></span>{{meeting.sujet}}</h3>
+          <div class="calendar-meeting-actions">
+            <button class="btn btn-default icon-btn" type="button" (click)="store.showReunion(meeting)" title="Consulter le compte rendu" aria-label="Consulter le compte rendu"><span class="icon i-eye"></span></button>
+            @if (store.teacher() && store.active()) {
+              <button class="btn btn-default icon-btn" type="button" [disabled]="store.busy()" (click)="store.openForm('reunions',meeting)" title="Modifier la réunion" aria-label="Modifier la réunion"><span class="icon i-edit"></span></button>
+              <button class="btn btn-danger icon-btn" type="button" [disabled]="store.busy()" (click)="store.deleteReunion(meeting)" title="Supprimer la réunion" aria-label="Supprimer la réunion"><span class="icon i-trash"></span></button>
+            }
+          </div>
+        </article>
+      } @empty { <div class="empty-state">Aucune réunion pour cette journée.</div> }
+    </div>
+  </section>
+</div>
