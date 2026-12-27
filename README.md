@@ -8,7 +8,7 @@ Mini-projet IIT — Framework Spring, 2026–2027.
 
 ```mermaid
 flowchart TD
-    B[Navigateur : http://stagepilot:8080] --> G[Conteneur stagepilot : Angular compilé + Nginx]
+    B[Navigateur : http://stagepilot] --> G[Conteneur stagepilot : Angular compilé + Nginx]
     G -->|HTML SSR, login, CSS| MVC[Spring Boot : MVC + Thymeleaf]
     G -->|API REST JSON : /api/...| REST[Spring Boot : contrôleurs REST]
     MVC --> S[Services : règles métier + transactions]
@@ -24,7 +24,7 @@ flowchart TD
 | `application` | Spring Boot : Thymeleaf, REST, métier, persistance | 8080 interne |
 | `mysql` | Base gestion_stages, volume durable | 3306 interne |
 
-L'adresse officielle est **http://stagepilot:8080**. Dans le réseau Compose, Docker résout les noms des services automatiquement ; depuis le PC hôte, le navigateur doit pouvoir résoudre le nom `stagepilot`. Le script fourni ajoute l'entrée `127.0.0.1 stagepilot` à /etc/hosts. L'adresse loopback sert uniquement au routage local vers le port publié par Docker. Aucun nom interne `application` ni `mysql` n'est utilisé par les requêtes du navigateur.
+L'adresse officielle est **http://stagepilot**. Dans le réseau Compose, Docker résout les noms des services automatiquement ; depuis le PC hôte, le navigateur doit pouvoir résoudre le nom `stagepilot`. Le script fourni ajoute l'entrée `127.0.0.1 stagepilot` à /etc/hosts. L'adresse loopback sert uniquement au routage local vers le port publié par Docker. Aucun nom interne `application` ni `mysql` n'est utilisé par les requêtes du navigateur.
 
 Les requêtes Angular utilisent des chemins relatifs (`/api/...`). Nginx transfère ces requêtes et toutes les routes SSR vers `http://application:8080`. Ceci conserve la même origine, le cookie de session et le CSRF ; aucun CORS ni JWT n'est nécessaire.
 
@@ -42,7 +42,7 @@ docker compose ps
 docker compose logs -f application
 ```
 
-Le script peut demander le mot de passe sudo du PC (ne pas utiliser les mots de passe du projet). Ctrl+C quitte seulement les logs. Attendre le démarrage Spring Boot, puis ouvrir **http://stagepilot:8080/login**.
+Le script peut demander le mot de passe sudo du PC (ne pas utiliser les mots de passe du projet). Ctrl+C quitte seulement les logs. Attendre le démarrage Spring Boot, puis ouvrir **http://stagepilot/login**.
 
 Sinon, ajouter manuellement la ligne suivante à /etc/hosts avec sudoedit :
 
@@ -54,8 +54,8 @@ Vérifier ensuite :
 
 ```bash
 getent hosts stagepilot
-curl -I http://stagepilot:8080/login
-curl -o /dev/null -s -w '%{http_code}\n' http://stagepilot:8080/api/session
+curl -I http://stagepilot/login
+curl -o /dev/null -s -w '%{http_code}\n' http://stagepilot/api/session
 ```
 
 Attendu : page login accessible ; API session sans authentification : 401.
@@ -83,13 +83,13 @@ Créés seulement au premier démarrage si la table des utilisateurs est vide, a
 
 | Page | URL | Technologie |
 |---|---|---|
-| Connexion | http://stagepilot:8080/login | Thymeleaf SSR |
-| Admin, comptes, entreprises, stages | http://stagepilot:8080/admin | Thymeleaf SSR |
-| Dashboard de suivi (après login étudiant/enseignant) | http://stagepilot:8080/csr/#/dashboard | Angular CSR |
-| Stage et popup | http://stagepilot:8080/csr/#/stage | Angular CSR |
-| Calendrier | http://stagepilot:8080/csr/#/reunions | Angular CSR |
-| Vue de suivi enseignant (alternative) | http://stagepilot:8080/enseignant | Thymeleaf SSR |
-| Vue de suivi étudiant (alternative) | http://stagepilot:8080/etudiant | Thymeleaf SSR |
+| Connexion | http://stagepilot/login | Thymeleaf SSR |
+| Admin, comptes, entreprises, stages | http://stagepilot/admin | Thymeleaf SSR |
+| Dashboard de suivi (après login étudiant/enseignant) | http://stagepilot/csr/#/dashboard | Angular CSR |
+| Stage et popup | http://stagepilot/csr/#/stage | Angular CSR |
+| Calendrier | http://stagepilot/csr/#/reunions | Angular CSR |
+| Vue de suivi enseignant (alternative) | http://stagepilot/enseignant | Thymeleaf SSR |
+| Vue de suivi étudiant (alternative) | http://stagepilot/etudiant | Thymeleaf SSR |
 
 Les routes SSR et CSR partagent les mêmes données et droits. Le suivi détaillé Angular s'ouvre dans une fenêtre fermable par X, sans quitter la page. Il n'y a pas de double bouton ni de terme SSR/CSR visible dans la navigation principale.
 

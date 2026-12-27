@@ -30,13 +30,13 @@ Le CSR de la version précédente construisait des chaînes HTML dans un script 
 
 ## Une requête (administration)
 
-Navigateur → stagepilot:8080/admin → Nginx → AdminController → services → repos JPA → MySQL. Spring transmet les attributs au template Thymeleaf, puis renvoie le HTML via Nginx.
+Navigateur → stagepilot/admin → Nginx → AdminController → services → repos JPA → MySQL. Spring transmet les attributs au template Thymeleaf, puis renvoie le HTML via Nginx.
 
 Il s'agit toujours d'un monolithe métier Spring Boot : les trois conteneurs distinguent la présentation Angular, l'application Java et la base, sans créer de microservices métier.
 
 ## Nom du conteneur et URL
 
-Le service et conteneur d'entrée sont nommés stagepilot. Le réseau Compose résout stagepilot, application et mysql par DNS interne. Depuis le navigateur du PC, le script scripts/configurer-hote.sh associe stagepilot à l'adresse hôte publiée. L'adresse de démonstration est http://stagepilot:8080.
+Le service et conteneur d'entrée sont nommés stagepilot. Le réseau Compose résout stagepilot, application et mysql par DNS interne. Depuis le navigateur du PC, le script scripts/configurer-hote.sh associe stagepilot à l'adresse hôte publiée. L'adresse de démonstration est http://stagepilot.
 
 Le proxy conserve la même origine externe ; l'API Angular ne contient pas d'hôte codé en dur. Le port du backend et celui de MySQL ne sont pas publiés directement.
 

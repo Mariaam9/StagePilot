@@ -12,7 +12,7 @@ from playwright.sync_api import sync_playwright, expect
 FRONTEND = Path(__file__).resolve().parents[1]
 DIST = FRONTEND / 'dist/stagepilot/browser'
 STATIC = FRONTEND.parent / 'src/main/resources/static'
-ORIGIN = 'http://stagepilot:8080'
+ORIGIN = 'http://stagepilot'
 STAGES = [
     {'id':1,'sujet':'Application de suivi des demandes','etudiant':'Lina Kacem','enseignant':'Amine Mansour','entreprise':'Nova Informatique','dateDebut':'2027-02-01','dateFin':'2027-06-30','statut':'EN_COURS'},
     {'id':2,'sujet':'Catalogue de produits','etudiant':'Youssef Trabelsi','enseignant':'Amine Mansour','entreprise':'Tech Solutions','dateDebut':'2027-02-01','dateFin':'2027-06-30','statut':'PLANIFIE'}

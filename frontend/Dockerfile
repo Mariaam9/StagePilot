@@ -10,4 +10,4 @@ RUN npm test && npm run build
 FROM nginx:1.28-alpine
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/dist/stagepilot/browser/ /usr/share/nginx/html/csr/
-EXPOSE 8080
+EXPOSE 80

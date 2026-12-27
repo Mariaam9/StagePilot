@@ -25,8 +25,8 @@ docker compose config
 docker compose up -d --build
 docker compose ps
 docker compose logs --tail=100 application
-curl -I http://stagepilot:8080/login
-curl -s -o /dev/null -w '%{http_code}\n' http://stagepilot:8080/api/session
+curl -I http://stagepilot/login
+curl -s -o /dev/null -w '%{http_code}\n' http://stagepilot/api/session
 ```
 
 Attendus : trois services démarrés ; MySQL healthy ; Spring Boot démarré ; accès à la page de connexion ; 401 pour l'API session anonyme. Puis exécuter la recette du README avec les comptes de démonstration. Ne pas présenter les résultats attendus comme déjà obtenus.
