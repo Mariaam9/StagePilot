@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout}">
+<head><title>Suivi détaillé</title></head>
+<body>
+<main layout:fragment="content">
+    <a class="back-link" th:href="@{/{role}(role=${role})}" th:text="${role == 'enseignant' ? '← Retour aux étudiants suivis' : '← Retour à mes stages'}"></a>
+    <div class="page-heading">
+        <div><h1 th:text="${stage.sujet}"></h1><p>Suivi détaillé du stage</p></div>
+        <span class="status" th:classappend="${'status-' + stage.statut.name()}" th:text="${stage.statut.name() == 'PLANIFIE' ? 'Planifié' : (stage.statut.name() == 'EN_COURS' ? 'En cours' : (stage.statut.name() == 'TERMINE' ? 'Terminé' : 'Annulé'))}"></span>
+    </div>
+    <section class="surface stage-summary">
+        <div><span class="info-label">Étudiant</span><span class="info-value" th:text="${stage.etudiant.prenom + ' ' + stage.etudiant.nom}"></span></div>
+        <div><span class="info-label">Entreprise</span><span class="info-value" th:text="${stage.entreprise.nom}"></span></div>
+        <div><span class="info-label">Enseignant encadrant</span><span class="info-value" th:text="${stage.enseignant == null ? 'Non affecté' : stage.enseignant.prenom + ' ' + stage.enseignant.nom}"></span></div>
+        <div><span class="info-label">Date de début</span><span class="info-value" th:text="${#dates.format(stage.dateDebut,'dd/MM/yyyy')}"></span></div>
+        <div><span class="info-label">Date de fin</span><span class="info-value" th:text="${#dates.format(stage.dateFin,'dd/MM/yyyy')}"></span></div>
+    </section>
+
+    <section class="surface">
+        <h2>Étapes de progression</h2>
+        <div class="empty-state" th:if="${etapes.isEmpty()}">Aucune étape enregistrée.</div>
+        <div class="step-list">
+            <div class="step-row" th:each="e : ${etapes}">
+                <span class="step-dot" th:classappend="${'status-' + e.statut.name()}" aria-hidden="true" th:text="${e.statut.name() == 'VALIDEE' ? '✓' : (e.statut.name() == 'REFUSEE' ? '×' : '•')}"></span>
+                <span class="step-title" th:text="${e.libelle}"></span>
+                <span class="status" th:classappend="${'status-' + e.statut.name()}" th:text="${e.statut.name() == 'VALIDEE' ? 'Validée' : (e.statut.name() == 'REFUSEE' ? 'Refusée' : 'À valider')}"></span>
+                <form th:if="${role == 'enseignant' && stage.statut.estActif() && e.statut.name() != 'VALIDEE'}" class="inline-form" method="post" th:action="@{/enseignant/stages/{id}/etapes/{eid}(id=${stage.id},eid=${e.id})}">
+                    <button class="icon-btn btn btn-primary btn-sm" name="statut" value="VALIDEE" type="submit" title="Valider" aria-label="Valider"><span class="icon i-check" aria-hidden="true"></span></button>
+                    <button th:if="${e.statut.name() == 'A_VALIDER'}" class="icon-btn btn btn-danger btn-sm" name="statut" value="REFUSEE" type="submit" title="Refuser" aria-label="Refuser"><span class="icon i-close" aria-hidden="true"></span></button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <div class="detail-grid">
+        <section class="surface" id="section-avancements">
+            <h2 th:text="${role == 'etudiant' ? 'Mes avancements' : 'Avancements déclarés'}"></h2>
+            <p th:if="${avancements.isEmpty()}" class="text-muted">Aucun avancement déclaré.</p>
+            <article class="record" th:each="a : ${avancements}">
+                <div class="record-date" th:text="${#dates.format(a.dateDeclaration,'dd/MM/yyyy')}"></div>
+                <p th:text="${a.description}"></p>
+            </article>
+            <form class="record-form" th:if="${role == 'etudiant' && stage.statut.estActif()}" method="post" th:action="@{/etudiant/stages/{id}/avancements(id=${stage.id})}" th:object="${avancementDto}">
+                <div class="form-group">
+                    <label for="descriptionAvancement">Déclarer un avancement</label>
+                    <textarea rows="4" class="form-control" th:field="*{description}" id="descriptionAvancement" maxlength="1000" placeholder="Décrivez les travaux réalisés..." required></textarea>
+                    <span class="field-error" th:errors="*{description}"></span>
+                </div>
+                <button class="btn btn-primary" type="submit"><span class="icon i-check" aria-hidden="true"></span> Déclarer l’avancement</button>
+            </form>
+        </section>
+
+        <section class="surface" id="section-livrables">
+            <h2>Livrables</h2>
+            <p th:if="${livrables.isEmpty()}" class="text-muted">Aucun livrable déposé.</p>
+            <article class="record" th:each="l : ${livrables}">
+                <strong th:text="${l.titre}"></strong>
+                <p th:text="${l.description}"></p>
+                <p th:text="${l.lien}"></p>
+            </article>
+            <form class="record-form" th:if="${role == 'etudiant' && stage.statut.estActif()}" method="post" th:action="@{/etudiant/stages/{id}/livrables(id=${stage.id})}" th:object="${livrableDto}">
+                <h3>Déposer un livrable</h3>
+                <div class="form-group"><label for="titre">Titre <span class="required">*</span></label><input class="form-control" type="text" th:field="*{titre}" maxlength="150" required><span class="field-error" th:errors="*{titre}"></span></div>
+                <div class="form-group"><label for="lien">Lien</label><input class="form-control" type="text" th:field="*{lien}" maxlength="500"><span class="field-error" th:errors="*{lien}"></span></div>
+                <div class="form-group"><label for="descriptionLivrable">Description</label><textarea rows="3" class="form-control" th:field="*{description}" id="descriptionLivrable" maxlength="1000"></textarea><span class="field-error" th:errors="*{description}"></span></div>
+                <button class="btn btn-primary" type="submit"><span class="icon i-upload" aria-hidden="true"></span> Déposer le livrable</button>
+            </form>
+        </section>
+
+        <section class="surface" id="section-reunions">
+            <h2>Réunions de suivi</h2>
+            <p th:if="${reunions.isEmpty()}" class="text-muted">Aucune réunion planifiée.</p>
+            <article class="record" th:each="r : ${reunions}">
+                <div class="record-date" th:text="${#dates.format(r.dateReunion,'dd/MM/yyyy')}"></div>
+                <strong th:text="${r.sujet}"></strong>
+                <p th:text="${r.compteRendu}"></p>
+                <div class="action-group" th:if="${role == 'enseignant' && stage.statut.estActif()}">
+                    <a class="icon-btn btn btn-default btn-sm" th:href="@{/enseignant/stages/{id}/reunions/{rid}/modifier(id=${stage.id},rid=${r.id})}" title="Modifier" aria-label="Modifier"><span class="icon i-edit" aria-hidden="true"></span></a>
+                    <form class="inline-form" method="post" th:action="@{/enseignant/stages/{id}/reunions/{rid}/supprimer(id=${stage.id},rid=${r.id})}">
+                        <button type="submit" class="icon-btn btn btn-danger btn-sm" onclick="return confirm('Supprimer cette réunion ?')" title="Supprimer" aria-label="Supprimer"><span class="icon i-trash" aria-hidden="true"></span></button>
+                    </form>
+                </div>
+            </article>
+            <form class="record-form" th:if="${role == 'enseignant' && stage.statut.estActif()}" method="post" th:action="@{/enseignant/stages/{id}/reunions(id=${stage.id})}" th:object="${reunionDto}">
+                <h3 th:text="${reunionDto.id == null ? 'Ajouter une réunion' : 'Modifier la réunion'}"></h3>
+                <input type="hidden" th:field="*{id}">
+                <div class="form-group"><label for="dateReunion">Date <span class="required">*</span></label><input class="form-control" type="date" th:field="*{dateReunion}" required><span class="field-error" th:errors="*{dateReunion}"></span></div>
+                <div class="form-group"><label for="sujet">Sujet <span class="required">*</span></label><input class="form-control" type="text" th:field="*{sujet}" maxlength="150" required><span class="field-error" th:errors="*{sujet}"></span></div>
+                <div class="form-group"><label for="compteRendu">Compte rendu</label><textarea rows="3" class="form-control" th:field="*{compteRendu}" maxlength="1000"></textarea><span class="field-error" th:errors="*{compteRendu}"></span></div>
+                <div class="action-group"><button class="btn btn-primary" type="submit" th:text="${reunionDto.id == null ? 'Ajouter la réunion' : 'Enregistrer la modification'}"></button>
+                    <a class="btn btn-default" th:if="${reunionDto.id != null}" th:href="@{/enseignant/stages/{id}(id=${stage.id})}"><span class="icon i-close" aria-hidden="true"></span> Annuler</a></div>
+            </form>
+        </section>
+
+        <section class="surface" id="section-observations">
+            <h2>Observations et recommandations</h2>
+            <p th:if="${observations.isEmpty()}" class="text-muted">Aucune observation pour le moment.</p>
+            <article class="record" th:each="o : ${observations}">
+                <div class="record-date" th:text="${#dates.format(o.dateObservation,'dd/MM/yyyy')}"></div>
+                <p th:text="${o.contenu}"></p>
+                <p th:if="${o.recommandation != null && !o.recommandation.isEmpty()}"><strong>Recommandation :</strong> <span th:text="${o.recommandation}"></span></p>
+            </article>
+            <form class="record-form" th:if="${role == 'enseignant' && stage.statut.estActif()}" method="post" th:action="@{/enseignant/stages/{id}/observations(id=${stage.id})}" th:object="${observationDto}">
+                <h3>Ajouter une observation</h3>
+                <div class="form-group"><label for="contenu">Observation <span class="required">*</span></label><textarea rows="3" class="form-control" th:field="*{contenu}" maxlength="1000" required></textarea><span class="field-error" th:errors="*{contenu}"></span></div>
+                <div class="form-group"><label for="recommandation">Recommandation</label><textarea rows="3" class="form-control" th:field="*{recommandation}" maxlength="1000"></textarea><span class="field-error" th:errors="*{recommandation}"></span></div>
+                <button class="btn btn-primary" type="submit"><span class="icon i-plus" aria-hidden="true"></span> Ajouter l’observation</button>
+            </form>
+        </section>
+    </div>
+</main>
+</body>
+</html>

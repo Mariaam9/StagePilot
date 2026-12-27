@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout}">
+<head><title>Entreprises</title></head>
+<body>
+<main layout:fragment="content">
+
+<div class="page-heading">
+    <div><h1>Entreprises d’accueil</h1><p>Gérez les entreprises qui accueillent les étudiants en stage.</p></div>
+    <a class="btn btn-primary" th:href="@{/admin/entreprises/nouvelle}">+ Ajouter une entreprise</a>
+</div>
+<div class="surface table-surface">
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead><tr><th>Nom</th><th>Adresse</th><th>E-mail</th><th>Téléphone</th><th>Actions</th></tr></thead>
+            <tbody>
+                <tr th:each="e : ${entreprises}">
+                    <td><strong th:text="${e.nom}"></strong></td>
+                    <td th:text="${e.adresse}"></td><td th:text="${e.email}"></td><td th:text="${e.telephone}"></td>
+                    <td class="actions"><div class="action-group">
+                        <a class="icon-btn btn btn-default btn-sm" th:href="@{/admin/entreprises/{id}/modifier(id=${e.id})}" title="Modifier" aria-label="Modifier"><span class="icon i-edit" aria-hidden="true"></span></a>
+                        <form class="inline-form" method="post" th:action="@{/admin/entreprises/{id}/supprimer(id=${e.id})}">
+                            <button type="submit" class="icon-btn btn btn-danger btn-sm" onclick="return confirm('Supprimer cette entreprise ?')" title="Supprimer" aria-label="Supprimer"><span class="icon i-trash" aria-hidden="true"></span></button>
+                        </form>
+                    </div></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="empty-state" th:if="${entreprises.isEmpty()}">Aucune entreprise enregistrée.</div>
+</div>
+</main>
+</body>
+</html>

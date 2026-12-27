@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout}">
+<head><title>Tableau de bord</title></head>
+<body>
+<main layout:fragment="content">
+<div class="page-heading"><div><h1>Tableau de bord</h1><p>Vue d’ensemble des stages de l’université.</p></div><a class="btn btn-primary" th:href="@{/admin/stages}"><span class="icon i-briefcase" aria-hidden="true"></span> Consulter les stages</a></div>
+<div th:with="total=${parStatut['PLANIFIE'] + parStatut['EN_COURS'] + parStatut['TERMINE'] + parStatut['ANNULE']}">
+    <div class="metrics-grid">
+        <div class="metric-card"><span class="metric-icon icon-blue"><span class="icon i-briefcase" aria-hidden="true"></span></span><div><div class="metric" th:text="${total}">0</div><div class="metric-label">Stages enregistrés</div></div></div>
+        <div class="metric-card"><span class="metric-icon icon-indigo"><span class="icon i-clock" aria-hidden="true"></span></span><div><div class="metric" th:text="${parStatut['EN_COURS']}">0</div><div class="metric-label">Stages en cours</div></div></div>
+        <div class="metric-card"><span class="metric-icon icon-amber"><span class="icon i-user" aria-hidden="true"></span></span><div><div class="metric" th:text="${sansStage}">0</div><div class="metric-label">Étudiants sans stage</div></div></div>
+        <div class="metric-card"><span class="metric-icon icon-green"><span class="icon i-users" aria-hidden="true"></span></span><div><div class="metric" th:text="${sansEncadrant}">0</div><div class="metric-label">Étudiants sans encadrant</div></div></div>
+    </div>
+    <div class="dashboard-grid">
+        <section class="surface chart-surface">
+            <h2>Répartition par statut</h2>
+            <div class="progress-chart admin-chart">
+                <div class="donut admin-donut" aria-hidden="true"
+                    th:with="p=${total == 0 ? 0 : parStatut['PLANIFIE'] * 100.0 / total}, c=${total == 0 ? 0 : (parStatut['PLANIFIE'] + parStatut['EN_COURS']) * 100.0 / total}, t=${total == 0 ? 0 : (parStatut['PLANIFIE'] + parStatut['EN_COURS'] + parStatut['TERMINE']) * 100.0 / total}"
+                    th:style="${total == 0 ? 'background:var(--line)' : '--p:' + p + '%;--c:' + c + '%;--t:' + t + '%'}">
+                    <div class="donut-center"><strong th:text="${total}">0</strong><small>stages</small></div>
+                </div>
+                <div class="chart-legend">
+                    <div class="legend-row"><span class="legend-dot dot-amber"></span><span>Planifiés</span><strong th:text="${parStatut['PLANIFIE']}">0</strong></div>
+                    <div class="legend-row"><span class="legend-dot dot-blue"></span><span>En cours</span><strong th:text="${parStatut['EN_COURS']}">0</strong></div>
+                    <div class="legend-row"><span class="legend-dot dot-green"></span><span>Terminés</span><strong th:text="${parStatut['TERMINE']}">0</strong></div>
+                    <div class="legend-row"><span class="legend-dot dot-red"></span><span>Annulés</span><strong th:text="${parStatut['ANNULE']}">0</strong></div>
+                </div>
+            </div>
+        </section>
+        <section class="surface chart-surface"><h2>Stages par entreprise</h2>
+            <div class="activity-row" th:each="e : ${parEntreprise}">
+                <div class="activity-label"><span th:text="${e.key}"></span><strong th:text="${e.value}"></strong></div>
+                <div class="bar-track" aria-hidden="true"><div class="bar-fill fill-blue" th:style="${'width:' + (total == 0 ? 0 : e.value * 100.0 / total) + '%'}"></div></div>
+            </div><div class="empty-state" th:if="${parEntreprise.isEmpty()}">Aucun stage enregistré.</div>
+        </section>
+    </div>
+    <section class="surface chart-surface"><h2>Stages par enseignant</h2>
+            <div class="activity-row" th:each="e : ${parEnseignant}">
+                <div class="activity-label"><span th:text="${e.key}"></span><strong th:text="${e.value}"></strong></div>
+                <div class="bar-track" aria-hidden="true"><div class="bar-fill fill-indigo" th:style="${'width:' + (total == 0 ? 0 : e.value * 100.0 / total) + '%'}"></div></div>
+            </div><div class="empty-state" th:if="${parEnseignant.isEmpty()}">Aucun stage affecté.</div>
+        </section>
+</div>
+</main>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout}">
+<head><title>Stage</title></head>
+<body>
+<main layout:fragment="content">
+
+<a class="back-link" th:href="@{/admin/stages}">← Retour aux stages</a>
+<div class="page-heading"><div><h1 th:text="${stageDto.id == null ? 'Créer un stage' : 'Modifier et affecter le stage'}"></h1><p>Renseignez les informations et l’affectation du stage.</p></div></div>
+<div class="surface form-panel">
+    <form method="post" th:action="@{/admin/stages/enregistrer}" th:object="${stageDto}">
+        <input type="hidden" th:field="*{id}">
+        <div class="form-grid">
+            <div class="form-group span-full">
+    <label for="sujet">Sujet du stage <span class="required">*</span></label>
+    <input class="form-control" type="text" th:field="*{sujet}" required>
+    <span class="field-error" th:errors="*{sujet}"></span>
+</div><div class="form-group ">
+    <label for="dateDebut">Date de début <span class="required">*</span></label>
+    <input class="form-control" type="date" th:field="*{dateDebut}" required>
+    <span class="field-error" th:errors="*{dateDebut}"></span>
+</div><div class="form-group ">
+    <label for="dateFin">Date de fin <span class="required">*</span></label>
+    <input class="form-control" type="date" th:field="*{dateFin}" required>
+    <span class="field-error" th:errors="*{dateFin}"></span>
+</div>
+            <div class="form-group">
+                <label for="usernameEtudiant">Étudiant <span class="required">*</span></label>
+                <input th:if="${stageDto.id != null}" type="hidden" name="usernameEtudiant" th:value="*{usernameEtudiant}">
+                <select class="form-control" th:field="*{usernameEtudiant}" th:disabled="${stageDto.id != null}" required>
+                    <option value="">Sélectionner un étudiant</option>
+                    <option th:each="e : ${etudiants}" th:value="${e.username}" th:text="${e.prenom + ' ' + e.nom}"></option>
+                </select>
+                <span class="field-error" th:errors="*{usernameEtudiant}"></span>
+            </div>
+            <div class="form-group">
+                <label for="usernameEnseignant">Enseignant encadrant</label>
+                <select class="form-control" th:field="*{usernameEnseignant}">
+                    <option value="">Non affecté</option>
+                    <option th:each="e : ${enseignants}" th:value="${e.username}" th:text="${e.prenom + ' ' + e.nom}"></option>
+                </select>
+                <span class="field-error" th:errors="*{usernameEnseignant}"></span>
+            </div>
+            <div class="form-group span-full">
+                <label for="entrepriseId">Entreprise <span class="required">*</span></label>
+                <select class="form-control" th:field="*{entrepriseId}" required>
+                    <option value="">Sélectionner une entreprise</option>
+                    <option th:each="e : ${entreprises}" th:value="${e.id}" th:text="${e.nom}"></option>
+                </select>
+                <span class="field-error" th:errors="*{entrepriseId}"></span>
+            </div>
+        </div>
+        <div class="form-actions">
+            <button class="btn btn-primary" type="submit"><span class="icon i-check" aria-hidden="true"></span> Enregistrer</button>
+            <a class="btn btn-default" th:href="@{/admin/stages}"><span class="icon i-close" aria-hidden="true"></span> Annuler</a>
+        </div>
+    </form>
+</div>
+</main>
+</body>
+</html>

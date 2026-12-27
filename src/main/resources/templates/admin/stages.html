@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout}">
+<head><title>Stages</title></head>
+<body>
+<main layout:fragment="content">
+
+<div class="page-heading">
+    <div><h1>Stages</h1><p>Gérez les affectations et le suivi des stages.</p></div>
+    <a class="btn btn-primary" th:href="@{/admin/stages/nouveau}">+ Créer un stage</a>
+</div>
+<div class="surface table-surface">
+    <form class="search-bar" method="get" th:action="@{/admin/stages}">
+        <label class="sr-only" for="mc">Recherche par sujet</label>
+        <input class="form-control" id="mc" name="mc" th:value="${mc}" placeholder="Rechercher par sujet">
+        <button class="icon-btn btn btn-primary" type="submit" title="Rechercher" aria-label="Rechercher"><span class="icon i-search" aria-hidden="true"></span></button>
+    </form>
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead><tr><th>Sujet</th><th>Étudiant</th><th>Encadrant</th><th>Entreprise</th><th>Statut</th><th>Actions</th></tr></thead>
+            <tbody>
+                <tr th:each="s : ${pageStages.content}">
+                    <td><strong th:text="${s.sujet}"></strong></td>
+                    <td th:text="${s.etudiant.prenom + ' ' + s.etudiant.nom}"></td>
+                    <td th:text="${s.enseignant == null ? 'Non affecté' : s.enseignant.prenom + ' ' + s.enseignant.nom}"></td>
+                    <td th:text="${s.entreprise.nom}"></td>
+                    <td><span class="status" th:classappend="${'status-' + s.statut.name()}" th:text="${s.statut.name() == 'PLANIFIE' ? 'Planifié' : (s.statut.name() == 'EN_COURS' ? 'En cours' : (s.statut.name() == 'TERMINE' ? 'Terminé' : 'Annulé'))}"></span></td>
+                    <td class="actions">
+                        <div class="action-group" th:if="${s.statut.estActif()}">
+                            <a class="icon-btn btn btn-default btn-sm" th:href="@{/admin/stages/{id}/modifier(id=${s.id})}" title="Modifier / affecter" aria-label="Modifier / affecter"><span class="icon i-edit" aria-hidden="true"></span></a>
+                            <form class="inline-form" method="post" th:action="@{/admin/stages/{id}/statut(id=${s.id})}">
+                                <select class="form-control" name="statut" aria-label="Nouveau statut">
+                                    <option th:if="${s.statut.name() == 'PLANIFIE'}" value="EN_COURS">Démarrer</option>
+                                    <option th:if="${s.statut.name() == 'EN_COURS'}" value="TERMINE">Terminer</option>
+                                    <option value="ANNULE">Annuler</option>
+                                </select>
+                                <button class="icon-btn btn btn-primary btn-sm" type="submit" title="Valider" aria-label="Valider"><span class="icon i-check" aria-hidden="true"></span></button>
+                            </form>
+                        </div>
+                        <span class="text-muted" th:unless="${s.statut.estActif()}">—</span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="empty-state" th:if="${pageStages.totalElements == 0}">Aucun stage trouvé.</div>
+    <div class="table-footer" th:if="${pageStages.totalElements > 0}">
+        <span th:text="${pageStages.totalElements + ' stage(s) trouvé(s)'}"></span>
+        <ul class="pagination" th:if="${pageStages.totalPages > 1}">
+            <li th:each="i : ${#numbers.sequence(0, pageStages.totalPages - 1)}" th:classappend="${i == pageStages.number ? 'active' : ''}">
+                <a th:href="@{/admin/stages(page=${i},mc=${mc})}" th:text="${i + 1}"></a>
+            </li>
+        </ul>
+    </div>
+</div>
+</main>
+</body>
+</html>
