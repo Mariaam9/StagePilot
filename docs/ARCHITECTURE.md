@@ -66,7 +66,7 @@ SINGLE_TABLE conserve le modèle de l'authentification JDBC avec les trois caté
 
 ```mermaid
 flowchart LR
-    Navigateur[Navigateur : stagepilot:8080] -->|HTTP 8080| Front[stagepilot : Nginx + Angular compilé]
+    Navigateur[Navigateur : stagepilot] -->|HTTP 8080| Front[stagepilot : Nginx + Angular compilé]
     Front -->|/api, MVC, login, CSS| App[application : Spring Boot]
     App -->|JDBC mysql:3306| BD[(mysql : MySQL)]
     BD --> Volume[(Volume stages_mysql)]

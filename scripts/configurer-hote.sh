@@ -12,4 +12,4 @@ else
     echo 'Nom stagepilot configuré.'
 fi
 getent hosts stagepilot
-echo 'Accès : http://stagepilot:8080/'
+echo 'Accès : http://stagepilot/'

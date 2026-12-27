@@ -47,4 +47,4 @@ docker compose up -d --build
 docker compose ps
 ```
 
-Ouvrir http://stagepilot:8080/login après démarrage de Spring Boot. Les tests Java et Angular sont exécutés au build. Effectuer aussi la recette du README et les vérifications de docs/VERIFICATION.md. Après validation, créer une PR develop vers main. Ne pas ajouter les mots de passe personnels, .env, node_modules, target ou données MySQL au dépôt. Aucun historique Git ni aucune PR réelle n'est fourni dans les archives.
+Ouvrir http://stagepilot/login après démarrage de Spring Boot. Les tests Java et Angular sont exécutés au build. Effectuer aussi la recette du README et les vérifications de docs/VERIFICATION.md. Après validation, créer une PR develop vers main. Ne pas ajouter les mots de passe personnels, .env, node_modules, target ou données MySQL au dépôt. Aucun historique Git ni aucune PR réelle n'est fourni dans les archives.
