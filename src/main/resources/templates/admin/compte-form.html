@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout}">
+<head><title>Compte</title></head>
+<body>
+<main layout:fragment="content">
+
+<a class="back-link" th:href="@{/admin/comptes/{type}(type=${type})}" th:text="${type == 'etudiants' ? '← Retour aux étudiants' : '← Retour aux enseignants'}"></a>
+<div class="page-heading">
+    <div><h1 th:text="${creation ? (type == 'etudiants' ? 'Ajouter un étudiant' : 'Ajouter un enseignant') : (type == 'etudiants' ? 'Modifier l’étudiant' : 'Modifier l’enseignant')}"></h1>
+    <p>Renseignez les informations du compte.</p></div>
+</div>
+<div class="surface form-panel">
+    <form method="post" th:action="@{/admin/comptes/{type}/enregistrer(type=${type})}" th:object="${compteDto}">
+        <input type="hidden" name="creation" th:value="${creation}">
+        <div class="form-grid">
+            <div class="form-group ">
+    <label for="username">Identifiant</label>
+    <input class="form-control" type="text" th:field="*{username}" th:readonly="${!creation}" required placeholder="Identifiant du compte">
+    <span class="field-error" th:errors="*{username}"></span>
+</div><div class="form-group ">
+    <label for="nom">Nom <span class="required">*</span></label>
+    <input class="form-control" type="text" th:field="*{nom}" required>
+    <span class="field-error" th:errors="*{nom}"></span>
+</div><div class="form-group ">
+    <label for="prenom">Prénom <span class="required">*</span></label>
+    <input class="form-control" type="text" th:field="*{prenom}" required>
+    <span class="field-error" th:errors="*{prenom}"></span>
+</div><div class="form-group ">
+    <label for="email">E-mail <span class="required">*</span></label>
+    <input class="form-control" type="email" th:field="*{email}" required>
+    <span class="field-error" th:errors="*{email}"></span>
+</div>
+            <th:block th:if="${type == 'etudiants'}">
+                <div class="form-group ">
+    <label for="matricule">Matricule <span class="required">*</span></label>
+    <input class="form-control" type="text" th:field="*{matricule}" required>
+    <span class="field-error" th:errors="*{matricule}"></span>
+</div><div class="form-group ">
+    <label for="formation">Formation <span class="required">*</span></label>
+    <input class="form-control" type="text" th:field="*{formation}" required>
+    <span class="field-error" th:errors="*{formation}"></span>
+</div>
+            </th:block>
+            <th:block th:if="${type == 'enseignants'}">
+                <div class="form-group span-full">
+    <label for="specialite">Spécialité <span class="required">*</span></label>
+    <input class="form-control" type="text" th:field="*{specialite}" required>
+    <span class="field-error" th:errors="*{specialite}"></span>
+</div>
+            </th:block>
+            <div class="form-group span-full">
+                <label for="password">Mot de passe <span class="required" th:if="${creation}">*</span></label>
+                <input class="form-control" type="password" id="password" name="password" th:required="${creation}" autocomplete="new-password">
+                <span class="field-error" th:errors="*{password}"></span>
+                <p class="help-block" th:if="${!creation}">Laissez vide pour conserver le mot de passe actuel.</p>
+            </div>
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary"><span class="icon i-check" aria-hidden="true"></span> Enregistrer</button>
+            <a class="btn btn-default" th:href="@{/admin/comptes/{type}(type=${type})}"><span class="icon i-close" aria-hidden="true"></span> Annuler</a>
+        </div>
+    </form>
+</div>
+</main>
+</body>
+</html>

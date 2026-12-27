@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout}">
+<head><title>Gestion des comptes</title></head>
+<body>
+<main layout:fragment="content">
+
+<div class="page-heading">
+    <div>
+        <h1 th:text="${type == 'etudiants' ? 'Étudiants' : 'Enseignants'}"></h1>
+        <p th:text="${type == 'etudiants' ? 'Gérez les étudiants de l’université.' : 'Gérez les enseignants de l’université.'}"></p>
+    </div>
+    <a class="btn btn-primary" th:href="@{/admin/comptes/{type}/nouveau(type=${type})}" th:text="${type == 'etudiants' ? '+ Ajouter un étudiant' : '+ Ajouter un enseignant'}"></a>
+</div>
+<div class="surface table-surface">
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead><tr><th>Identifiant</th><th>Nom</th><th>Prénom</th><th>E-mail</th><th>Actions</th></tr></thead>
+            <tbody>
+                <tr th:each="c : ${comptes}">
+                    <td th:text="${c.username}"></td>
+                    <td th:text="${c.nom}"></td>
+                    <td th:text="${c.prenom}"></td>
+                    <td th:text="${c.email}"></td>
+                    <td class="actions">
+                        <div class="action-group">
+                            <a class="icon-btn btn btn-default btn-sm" th:href="@{/admin/comptes/{type}/{username}/modifier(type=${type},username=${c.username})}" title="Modifier" aria-label="Modifier"><span class="icon i-edit" aria-hidden="true"></span></a>
+                            <form class="inline-form" method="post" th:action="@{/admin/comptes/{type}/{username}/supprimer(type=${type},username=${c.username})}">
+                                <button class="icon-btn btn btn-danger btn-sm" type="submit" onclick="return confirm('Supprimer ce compte ?')" title="Supprimer" aria-label="Supprimer"><span class="icon i-trash" aria-hidden="true"></span></button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="empty-state" th:if="${comptes.isEmpty()}">Aucun compte enregistré.</div>
+    <div class="table-footer" th:if="${!comptes.isEmpty()}"><span th:text="${comptes.size() + ' compte(s) enregistré(s)'}"></span></div>
+</div>
+</main>
+</body>
+</html>

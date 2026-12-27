@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout}">
+<head><title>Suivi des stages</title></head>
+<body>
+<main layout:fragment="content">
+
+<div class="page-heading">
+    <div><h1 th:text="${role == 'enseignant' ? 'Étudiants suivis' : 'Mes stages'}"></h1>
+    <p th:text="${role == 'enseignant' ? 'Suivez les stages de vos étudiants.' : 'Consultez l’avancement de vos stages.'}"></p></div>
+</div>
+<div class="surface empty-state" th:if="${stages.isEmpty()}"><strong>Aucun stage affecté</strong>Votre espace affichera les stages qui vous seront affectés.</div>
+<div class="stage-grid" th:if="${!stages.isEmpty()}">
+    <article class="surface stage-card" th:each="s : ${stages}">
+        <div class="card-top">
+            <span class="card-person" th:if="${role == 'enseignant'}" th:text="${s.etudiant.prenom + ' ' + s.etudiant.nom}"></span>
+            <span class="status" th:classappend="${'status-' + s.statut.name()}" th:text="${s.statut.name() == 'PLANIFIE' ? 'Planifié' : (s.statut.name() == 'EN_COURS' ? 'En cours' : (s.statut.name() == 'TERMINE' ? 'Terminé' : 'Annulé'))}"></span>
+        </div>
+        <h2 th:text="${s.sujet}"></h2>
+        <p class="card-meta"><strong>Entreprise :</strong> <span th:text="${s.entreprise.nom}"></span></p>
+        <p class="card-meta"><strong>Encadrant :</strong> <span th:text="${s.enseignant == null ? 'Non affecté' : s.enseignant.prenom + ' ' + s.enseignant.nom}"></span></p>
+        <p class="card-meta"><strong>Période :</strong> <span th:text="${#dates.format(s.dateDebut,'dd/MM/yyyy') + ' – ' + #dates.format(s.dateFin,'dd/MM/yyyy')}"></span></p>
+        <div class="form-actions"><a class="btn btn-primary" th:href="@{/{role}/stages/{id}(role=${role},id=${s.id})}"><span class="icon i-eye" aria-hidden="true"></span> Consulter le suivi</a></div>
+    </article>
+</div>
+</main>
+</body>
+</html>
