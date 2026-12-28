@@ -26,8 +26,13 @@ public class AdminRestController {
 
     @GetMapping("/stages")
     public Page<StageVueDto> rechercher(@RequestParam(defaultValue = "") String mc,
+            @RequestParam(required = false) StatutStage statut,
+            @RequestParam(required = false) Long etudiantId,
+            @RequestParam(required = false) Long enseignantId,
+            @RequestParam(required = false) Long entrepriseId,
             @RequestParam(defaultValue = "0") int page) {
-        return stages.rechercher(mc, page).map(mapper::versVue);
+        return stages.rechercher(mc, statut, etudiantId, enseignantId, entrepriseId, page)
+                .map(mapper::versVue);
     }
 
     @GetMapping("/stages/{id}")

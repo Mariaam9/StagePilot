@@ -15,8 +15,8 @@ public class StageMapper {
         dto.setSujet(stage.getSujet());
         dto.setDateDebut(stage.getDateDebut());
         dto.setDateFin(stage.getDateFin());
-        dto.setUsernameEtudiant(stage.getEtudiant().getUsername());
-        dto.setUsernameEnseignant(stage.getEnseignant() == null ? null : stage.getEnseignant().getUsername());
+        dto.setEtudiantId(stage.getEtudiant().getId());
+        dto.setEnseignantId(stage.getEnseignant() == null ? null : stage.getEnseignant().getId());
         dto.setEntrepriseId(stage.getEntreprise().getId());
         return dto;
     }

@@ -1,161 +1,178 @@
-# StagePilot — Gestion des stages et du suivi des étudiants
+# StagePilot
 
-Mini-projet IIT — Framework Spring, 2026–2027.
+StagePilot est une application web de gestion et de suivi des stages universitaires. Elle centralise les affectations, les échéances, les avancements et les échanges pédagogiques entre étudiants, enseignants encadrants et administrateurs.
 
-**Version Angular + Thymeleaf** : Angular 20 (CSR) pour les espaces étudiant et enseignant ; Spring MVC + Thymeleaf (SSR) pour la connexion, l'administration et les vues de suivi SSR ; API REST Spring Boot 3.5.5, Java 17, Spring Security et MySQL 8.4. Les mêmes services et repositories Java sont utilisés par les deux présentations.
+**Mini-projet Framework Spring — Institut International de Technologie (IIT), 2026–2027**
 
-## 1. Architecture et adresse du projet
+## Fonctionnalités
+
+| Espace | Fonctionnalités |
+| --- | --- |
+| Administrateur | Gestion des étudiants, enseignants et entreprises ; création, affectation, approbation et clôture des stages ; tableau de bord statistique. |
+| Enseignant | Consultation des stages encadrés ; planification des réunions ; observations et recommandations ; validation ou refus des étapes. |
+| Étudiant | Consultation de son stage et de sa progression ; déclaration des avancements ; dépôt de livrables par description ou lien ; consultation des réunions et observations. |
+
+L'accès aux fonctionnalités dépend du rôle de l'utilisateur. Chaque utilisateur possède un compte identifié par une adresse e-mail unique. Les listes d'étudiants et d'enseignants sont consultables par nom, prénom ou e-mail. La liste des stages permet de combiner une recherche par sujet avec les filtres statut, entreprise, encadrant et étudiant. Ces trois listes affichent 6 éléments par page.
+
+## Technologies
+
+| Couche | Technologies |
+| --- | --- |
+| Backend | Java 17, Spring Boot 3.5.5, Spring MVC |
+| Persistance | Spring Data JPA, Hibernate, MySQL 8.4 |
+| Sécurité | Spring Security, BCrypt, sessions HTTP, CSRF |
+| Frontend | Angular 20, TypeScript, Thymeleaf, CSS |
+| Infrastructure | Docker Compose, Nginx |
+
+## Architecture
 
 ```mermaid
-flowchart TD
-    B[Navigateur : http://stagepilot] --> G[Conteneur stagepilot : Angular compilé + Nginx]
-    G -->|HTML SSR, login, CSS| MVC[Spring Boot : MVC + Thymeleaf]
-    G -->|API REST JSON : /api/...| REST[Spring Boot : contrôleurs REST]
-    MVC --> S[Services : règles métier + transactions]
-    REST --> S
-    S --> R[Repositories Spring Data JPA + entités]
-    R -->|JDBC mysql:3306| DB[(Conteneur mysql)]
-    DB --> V[(Volume stages_mysql)]
+flowchart TB
+    U[Navigateur] --> N[Nginx]
+    N --> A[Angular CSR]
+    N --> M[Spring MVC / Thymeleaf]
+    U -->|Requêtes API REST| N
+    N --> R[Contrôleurs REST]
+    M --> S[Services métier]
+    R --> S
+    S --> J[Repositories Spring Data JPA]
+    J --> D[(MySQL)]
 ```
 
-| Service Compose | Rôle | Port |
-|---|---|---|
-| `stagepilot` (nom du conteneur : `stagepilot`) | Angular compilé avec npm puis servi par Nginx ; point d'entrée et proxy | 8080 publié |
-| `application` | Spring Boot : Thymeleaf, REST, métier, persistance | 8080 interne |
-| `mysql` | Base gestion_stages, volume durable | 3306 interne |
+L'administration et la connexion utilisent des vues Thymeleaf rendues côté serveur. Les espaces étudiant et enseignant disposent d'une interface Angular rendue côté client. Les deux interfaces partagent les mêmes services métier, les mêmes données et les mêmes règles d'autorisation.
 
-L'adresse officielle est **http://stagepilot**. Dans le réseau Compose, Docker résout les noms des services automatiquement ; depuis le PC hôte, le navigateur doit pouvoir résoudre le nom `stagepilot`. Le script fourni ajoute l'entrée `127.0.0.1 stagepilot` à /etc/hosts. L'adresse loopback sert uniquement au routage local vers le port publié par Docker. Aucun nom interne `application` ni `mysql` n'est utilisé par les requêtes du navigateur.
+Nginx publie l'application sur une origine unique et relaie les requêtes vers Spring Boot. La base de données et le backend communiquent au sein du réseau Docker.
 
-Les requêtes Angular utilisent des chemins relatifs (`/api/...`). Nginx transfère ces requêtes et toutes les routes SSR vers `http://application:8080`. Ceci conserve la même origine, le cookie de session et le CSRF ; aucun CORS ni JWT n'est nécessaire.
+## Installation et démarrage
 
-## 2. Lancement sur Ubuntu/Linux
+### Prérequis
 
-Prérequis : Docker Engine et Compose v2, accès Internet pour les images et dépendances au premier build. Java, Maven et Node.js sont fournis par les images de construction ; pas besoin de les installer sur le PC.
+- Docker Engine
+- Docker Compose v2
+- Un environnement Linux avec accès au réseau pour le téléchargement initial des dépendances
 
-Depuis le dossier contenant docker-compose.yml :
+Java, Maven et Node.js sont fournis par les images de construction Docker.
+
+### Lancement
+
+Depuis la racine du dépôt :
 
 ```bash
 ./scripts/configurer-hote.sh
-docker compose config
 docker compose up -d --build
 docker compose ps
-docker compose logs -f application
 ```
 
-Le script peut demander le mot de passe sudo du PC (ne pas utiliser les mots de passe du projet). Ctrl+C quitte seulement les logs. Attendre le démarrage Spring Boot, puis ouvrir **http://stagepilot/login**.
+L'application est accessible à l'adresse **[http://stagepilot](http://stagepilot)**.
 
-Sinon, ajouter manuellement la ligne suivante à /etc/hosts avec sudoedit :
+Le script configure la résolution locale de l'adresse. Si nécessaire, ajouter la ligne suivante dans `/etc/hosts` :
 
 ```text
 127.0.0.1 stagepilot
 ```
 
-Vérifier ensuite :
+### Services
+
+| Service | Description | Port |
+| --- | --- | --- |
+| `stagepilot` | Serveur Nginx et interface Angular | 80 (hôte local) |
+| `application` | Application Spring Boot | 8080 (interne) |
+| `mysql` | Base de données `gestion_stages` | 3306 (interne) |
+
+Les identifiants MySQL peuvent être configurés au moyen des variables d'environnement `MYSQL_PASSWORD` et `MYSQL_ROOT_PASSWORD`. Les données sont conservées dans le volume Docker `stages_mysql_role_enum`. Lors du premier démarrage, l'application initialise les comptes et les données de départ si la base est vide.
+
+Le fichier `database/gestion_stages.sql` contient un jeu de données initial complet, destiné à une base vide. Il n'est pas importé automatiquement sur une base existante.
+
+Pour consulter les journaux de l'application :
 
 ```bash
-getent hosts stagepilot
-curl -I http://stagepilot/login
-curl -o /dev/null -s -w '%{http_code}\n' http://stagepilot/api/session
+docker compose logs -f application
 ```
 
-Attendu : page login accessible ; API session sans authentification : 401.
-
-Redémarrage courant : `docker compose up -d`. Après modification du code Angular ou Java : `docker compose up -d --build`. Arrêt sans effacer la base : `docker compose down`.
-
-**Migration depuis l'ancienne version :** arrêter l'ancienne composition (sans -v), conserver le dossier précédent en sauvegarde, extraire cette archive dans un nouveau dossier mini-projet-stages, puis suivre les commandes ci-dessus. Le nom de projet Compose mini-projet-stages conserve le volume d'une installation précédente portant ce nom. Ne pas démarrer simultanément Spring depuis Eclipse sur le port 8080. Pour identifier un conflit de port : `ss -ltnp | grep ':8080'`.
-
-Ne pas utiliser `docker compose down -v` si vous souhaitez conserver les données. Les identifiants MySQL d'une base existante restent ceux utilisés lors de son initialisation ; les valeurs par défaut sont réservées à la démonstration locale.
-
-## 3. Comptes de démonstration
-
-Créés seulement au premier démarrage si la table des utilisateurs est vide, avec mots de passe hachés BCrypt.
-
-| Rôle | Identifiant | Mot de passe |
-|---|---|---|
-| Administrateur | admin | Admin@2027 |
-| Enseignant 1 | enseignant1 | Prof@2027 |
-| Enseignant 2 | enseignant2 | Prof@2027 |
-| Étudiant 1 | etudiant1 | Etud@2027 |
-| Étudiant 2 | etudiant2 | Etud@2027 |
-| Étudiant 3 | etudiant3 | Etud@2027 |
-
-## 4. Démonstration des deux technologies
-
-| Page | URL | Technologie |
-|---|---|---|
-| Connexion | http://stagepilot/login | Thymeleaf SSR |
-| Admin, comptes, entreprises, stages | http://stagepilot/admin | Thymeleaf SSR |
-| Dashboard de suivi (après login étudiant/enseignant) | http://stagepilot/csr/#/dashboard | Angular CSR |
-| Stage et popup | http://stagepilot/csr/#/stage | Angular CSR |
-| Calendrier | http://stagepilot/csr/#/reunions | Angular CSR |
-| Vue de suivi enseignant (alternative) | http://stagepilot/enseignant | Thymeleaf SSR |
-| Vue de suivi étudiant (alternative) | http://stagepilot/etudiant | Thymeleaf SSR |
-
-Les routes SSR et CSR partagent les mêmes données et droits. Le suivi détaillé Angular s'ouvre dans une fenêtre fermable par X, sans quitter la page. Il n'y a pas de double bouton ni de terme SSR/CSR visible dans la navigation principale.
-
-Indicateurs du dashboard, calendrier, icônes, menu déroulant du compte, sidebar rétractable, déconnexion et design de la version précédente conservés. Le calendrier permet le changement de mois, la sélection d'un jour, la création/modification/suppression de réunion (enseignant) et la consultation (étudiant).
-
-## 5. Organisation du code
-
-- `src/main/java/tn/iit/stages/controller` : contrôleurs MVC, retournent les noms des vues Thymeleaf.
-- `src/main/resources/templates` : vues SSR ; CSS et polices existantes dans static/css.
-- `src/main/java/tn/iit/stages/rest` : API JSON ; DTO et gestion des erreurs.
-- `service`, `service/impl` : règles métier, transactions et contrôles d'accès aux stages.
-- `repository`, `entity` : persistance Spring Data JPA, Hibernate et MySQL.
-- `frontend/src/main.ts` : démarrage Angular standalone, routeur et HttpClient.
-- `frontend/src/app` : modèles TypeScript, ApiService, StageStore, composants interface/calendrier/popup.
-- `frontend/package.json`, `package-lock.json`, `angular.json` : dépendances npm et configuration du build.
-- `frontend/Dockerfile`, `frontend/nginx.conf` : build Angular et publication du point d'entrée.
-
-L'ancien static/csr/app.js n'est plus utilisé ni inclus dans le projet. Les composants Angular reposent sur les templates, les bindings, les événements, les formulaires Angular, les signals et les services. Préfixe de base /csr/, navigation avec Angular Router. Session et CSRF récupérés par HttpClient.
-
-## 6. Règles métier et API
-
-- Un étudiant peut conserver un historique mais avoir au maximum un stage actif (PLANIFIE ou EN_COURS).
-- PLANIFIE → EN_COURS ou ANNULE ; EN_COURS → TERMINE ou ANNULE. Un encadrant est requis pour démarrer. États finaux définitifs.
-- Création automatique de trois étapes : Cadrage du sujet, Réalisation, Finalisation. A_VALIDER → VALIDEE ou REFUSEE ; REFUSEE → VALIDEE. Étape validée définitive.
-- Les écritures de suivi sont réservées aux stages actifs et à l'utilisateur concerné. Contrôles côté serveur, indépendants de l'interface.
-- L'étudiant d'un stage existant ne peut pas être changé. Les entreprises/comptes liés à un stage ne sont pas supprimables.
-- Les livrables sont titre, description et/ou lien ; pas de téléversement de fichiers.
-
-| Méthode | Route | Usage |
-|---|---|---|
-| GET | /api/session ; /api/csrf | Session et jeton CSRF |
-| GET | /api/admin/stages?mc=&page=0 | Recherche paginée |
-| POST | /api/admin/stages | Création |
-| GET, PUT | /api/admin/stages/{id} | Lecture/modification |
-| PUT | /api/admin/stages/{id}/statut?statut=EN_COURS | Transition |
-| GET | /api/admin/statistiques | Statistiques |
-| GET | /api/{role}/stages ; /api/{role}/stages/{id} | Stages et détail (étudiant/enseignant) |
-| GET | /api/{role}/stages/{id}/{type} | avancements, livrables, reunions, observations, etapes |
-| POST | /api/etudiant/stages/{id}/avancements ; /livrables | Déclarer/déposer |
-| POST | /api/enseignant/stages/{id}/reunions ; /observations | Réunions/observations |
-| PUT, DELETE | /api/enseignant/stages/{id}/reunions/{reunionId} | Modifier/supprimer |
-| PUT | /api/enseignant/stages/{id}/etapes/{etapeId}?statut=VALIDEE | Valider/refuser |
-
-Le suffixe après un point-virgule signifie une route distincte. {role} = enseignant ou etudiant. Les écritures REST nécessitent le jeton CSRF. Statuts HTTP : 200, 201, 204, 400, 401, 403, 404, 409. Les pages Thymeleaf gardent la redirection vers /login quand une session manque ; les requêtes API sans session utilisent HTTP 401.
-
-## 7. Recette
-
-1. Admin : créer un étudiant demo27, mot de passe Etud@2027, nom Démo, prénom Sara, email demo27@example.com, matricule DEMO27, formation Génie informatique. Créer un stage avec Nova Informatique, Amine Mansour, du 01/02/2027 au 30/06/2027, sujet Application de démonstration. Démarrer le stage.
-2. Étudiant demo27 : ouvrir le dashboard Angular ; déclarer « Conception UML terminée », déposer un livrable Rapport V1 (description Version 1), ouvrir puis fermer la fenêtre de suivi.
-3. Enseignant1 : sélectionner le stage de Sara ; ajouter réunion 15/02/2027, sujet Suivi, compte rendu Vérifier UML ; modifier puis supprimer une réunion de test ; ajouter observation et recommandation ; valider l'étape Cadrage.
-4. Étudiant demo27 : vérifier les données et la progression. Enseignant2 : vérifier que ce stage ne figure pas dans ses stages.
-5. Depuis les comptes de suivi, ouvrir aussi la vue Thymeleaf /enseignant ou /etudiant et vérifier les mêmes données.
-
-## 8. Tests
-
-Le Dockerfile Spring exécute les tests Maven avec H2 en mémoire. Le Dockerfile Angular exécute npm test et npm run build.
-
-Si Node.js 22.13+ et npm sont installés sur une machine de développement :
+Pour arrêter les services tout en conservant les données :
 
 ```bash
-cd frontend
-npm ci
-npm test
-npm run build
+docker compose down
 ```
 
-Le test navigateur optionnel `frontend/tests/smoke_browser.py` utilise Playwright Python et Chromium et simule les réponses API. Il vérifie les composants Angular, les interactions et les en-têtes CSRF ; il ne remplace pas une recette intégrée Docker réelle. Consulter docs/VERIFICATION.md.
+## Organisation du projet
 
-Voir aussi docs/ARCHITECTURE.md, docs/PATTERNS.md, docs/SCOPE-CHECK.md et docs/GIT-WORKFLOW.md.
+```text
+StagePilot/
+├── database/
+│   └── gestion_stages.sql
+├── frontend/
+│   ├── src/
+│   ├── Dockerfile
+│   ├── nginx.conf
+│   └── package.json
+├── scripts/
+│   └── configurer-hote.sh
+├── src/
+│   └── main/
+│       ├── java/tn/iit/stages/
+│       │   ├── config/
+│       │   ├── controller/
+│       │   ├── dto/
+│       │   ├── entity/
+│       │   ├── exception/
+│       │   ├── mapper/
+│       │   ├── repository/
+│       │   ├── rest/
+│       │   └── service/
+│       └── resources/
+│           ├── static/
+│           ├── templates/
+│           └── application.properties
+├── docker-compose.yml
+├── Dockerfile
+├── pom.xml
+└── README.md
+```
+
+Les contrôleurs et l'API REST assurent la présentation et la communication HTTP. La couche service applique les règles métier et les transactions. Les repositories gèrent la persistance des entités. Les DTO et les mappers assurent les échanges entre les couches.
+
+## Gestion du cycle de vie d'un stage
+
+```mermaid
+stateDiagram-v2
+    [*] --> PLANIFIE
+    PLANIFIE --> APPROUVE
+    APPROUVE --> EN_COURS
+    EN_COURS --> TERMINE
+    PLANIFIE --> ANNULE
+    APPROUVE --> ANNULE
+    EN_COURS --> ANNULE
+    TERMINE --> [*]
+    ANNULE --> [*]
+```
+
+- Un étudiant ne peut disposer que d'un seul stage actif à la fois.
+- L'approbation nécessite un enseignant encadrant.
+- Le démarrage est autorisé entre les dates de début et de fin du stage.
+- Les avancements, livrables, observations et validations d'étapes sont réservés aux stages en cours.
+- Les réunions peuvent être organisées dès l'approbation.
+- Un stage terminé ou annulé reste consultable dans l'historique.
+- Les comptes et les entreprises associés à un stage ne peuvent pas être supprimés.
+- Le téléphone d'une entreprise est facultatif ; lorsqu'il est renseigné, il comprend huit chiffres et peut être précédé de l'indicatif +216.
+
+## API REST
+
+| Méthode | Route | Description |
+| --- | --- | --- |
+| GET | `/api/session` | Session de l'utilisateur connecté |
+| GET | `/api/admin/stages` | Recherche paginée des stages (sujet, statut, étudiant, encadrant, entreprise) |
+| POST | `/api/admin/stages` | Création d'un stage |
+| GET, PUT | `/api/admin/stages/{id}` | Consultation et modification |
+| PUT | `/api/admin/stages/{id}/statut` | Changement de statut |
+| GET | `/api/admin/statistiques` | Statistiques du tableau de bord |
+| GET | `/api/etudiant/stages` | Stages de l'étudiant connecté |
+| GET | `/api/enseignant/stages` | Stages encadrés par l'enseignant connecté |
+
+Les opérations d'écriture sont protégées par un jeton CSRF. Le serveur contrôle l'autorisation pour chaque ressource, indépendamment de l'interface.
+
+## Équipe
+
+- Amal Jallouli
+- Hadil Abdelkafi
+- Mariem Kallel

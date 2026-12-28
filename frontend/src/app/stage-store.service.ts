@@ -20,9 +20,10 @@ export class StageStore {
   readonly teacher = computed(() => this.session()?.role === 'enseignant');
   readonly active = computed(() => {
     const status = this.data()?.stage.statut;
-    return status === 'PLANIFIE' || status === 'EN_COURS';
+    return status === 'EN_COURS';
   });
-  readonly name = computed(() => this.session()?.nom || this.session()?.username || '');
+  readonly meetingsAllowed = computed(() => this.data()?.stage.statut === 'APPROUVE' || this.active());
+  readonly name = computed(() => this.session()?.nom || this.session()?.email || '');
   readonly progress = computed(() => {
     const steps = this.data()?.etapes || [];
     const all = steps.length, done = steps.filter(s => s.statut === 'VALIDEE').length;
@@ -87,7 +88,7 @@ export class StageStore {
   }
 
   openForm(kind: FormKind, reunion?: Reunion): void {
-    if (!this.active() || this.busy()) return;
+    if (!(kind === 'reunions' ? this.meetingsAllowed() : this.active()) || this.busy()) return;
     if ((kind === 'reunions' || kind === 'observations') !== this.teacher()) return;
     const f = (name: string, label: string, type: Field['type'], required: boolean, max: number, value = ''): Field =>
       ({ name, label, type, required, max, value });
@@ -124,7 +125,7 @@ export class StageStore {
     }
   }
   async deleteReunion(record: Reunion): Promise<void> {
-    if (!this.teacher() || !this.active() || this.busy() || !window.confirm('Supprimer cette réunion ?')) return;
+    if (!this.teacher() || !this.meetingsAllowed() || this.busy() || !window.confirm('Supprimer cette réunion ?')) return;
     await this.mutate('/reunions/' + record.id, 'DELETE');
   }
   async changeStep(id: number, statut: 'VALIDEE' | 'REFUSEE'): Promise<void> {

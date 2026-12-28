@@ -58,7 +58,7 @@
     }
     @case ('reunions') {
       <div class="page-heading"><div><h1>Réunions</h1><p>{{store.teacher()?'Planifiez et consultez les réunions de suivi.':'Consultez les réunions de suivi de votre stage.'}}</p></div>
-        @if (store.teacher() && store.active()) { <button type="button" class="btn btn-primary" [disabled]="store.busy()" (click)="store.openForm('reunions')"><span class="icon i-plus"></span> Ajouter une réunion</button> }
+        @if (store.teacher() && store.meetingsAllowed()) { <button type="button" class="btn btn-primary" [disabled]="store.busy()" (click)="store.openForm('reunions')"><span class="icon i-plus"></span> Ajouter une réunion</button> }
       </div><app-stage-content kind="reunions"/>
     }
     @case ('observations') {

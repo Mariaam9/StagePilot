@@ -1,12 +1,14 @@
 package tn.iit.stages.dto;
 
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.Pattern;
+import java.util.Locale;
 import jakarta.validation.constraints.Size;
 
 public class CompteDto {
-    @NotNull
-    @Size(min = 3, max = 60)
-    private String username;
+    private Long id;
 
     @NotNull
     @Size(min = 1, max = 60)
@@ -16,15 +18,15 @@ public class CompteDto {
     @Size(min = 1, max = 60)
     private String prenom;
 
-    @NotNull
-    @Size(min = 1, max = 100)
+    @NotBlank
+    @Email
+    @Pattern(regexp = "^[^\\s@]+@(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?\\.)+[a-zA-Z]{2,}$",
+            message = "Utilisez le format utilisateur@domaine.extension.")
+    @Size(max = 100)
     private String email;
 
     @Size(min = 0, max = 72)
     private String password;
-
-    @Size(min = 0, max = 30)
-    private String matricule;
 
     @Size(min = 0, max = 100)
     private String formation;
@@ -35,12 +37,12 @@ public class CompteDto {
     public CompteDto() {
     }
 
-    public String getUsername() {
-        return username;
+    public Long getId() {
+        return id;
     }
 
-    public void setUsername(String username) {
-        this.username = username;
+    public void setId(Long id) {
+        this.id = id;
     }
 
     public String getNom() {
@@ -64,7 +66,7 @@ public class CompteDto {
     }
 
     public void setEmail(String email) {
-        this.email = email;
+        this.email = email == null ? null : email.trim().toLowerCase(Locale.ROOT);
     }
 
     public String getPassword() {
@@ -73,14 +75,6 @@ public class CompteDto {
 
     public void setPassword(String password) {
         this.password = password;
-    }
-
-    public String getMatricule() {
-        return matricule;
-    }
-
-    public void setMatricule(String matricule) {
-        this.matricule = matricule;
     }
 
     public String getFormation() {

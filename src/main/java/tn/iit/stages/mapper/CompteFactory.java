@@ -17,15 +17,14 @@ public class CompteFactory {
 
     public Utilisateur creer(CompteDto dto, Role role) {
         Utilisateur utilisateur;
-        switch (role.getRole()) {
-            case "ADMIN": utilisateur = new Administrateur(); break;
-            case "ENSEIGNANT": utilisateur = new Enseignant(); break;
-            case "ETUDIANT": utilisateur = new Etudiant(); break;
+        switch (role) {
+            case ADMIN: utilisateur = new Administrateur(); break;
+            case ENSEIGNANT: utilisateur = new Enseignant(); break;
+            case ETUDIANT: utilisateur = new Etudiant(); break;
             default: throw new RegleMetierException("Rôle inconnu.");
         }
-        utilisateur.setUsername(dto.getUsername());
-        utilisateur.setActived(true);
-        utilisateur.getRoles().add(role);
+        utilisateur.setActivated(true);
+        utilisateur.setRole(role);
         modifierProfil(utilisateur, dto);
         utilisateur.setPassword(hacher(dto.getPassword()));
         return utilisateur;
@@ -37,7 +36,6 @@ public class CompteFactory {
         utilisateur.setEmail(dto.getEmail());
         if (utilisateur instanceof Etudiant) {
             Etudiant etudiant = (Etudiant) utilisateur;
-            etudiant.setMatricule(obligatoire(dto.getMatricule(), "Matricule"));
             etudiant.setFormation(obligatoire(dto.getFormation(), "Formation"));
         }
         if (utilisateur instanceof Enseignant) {

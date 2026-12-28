@@ -1,4 +1,4 @@
-"""Recette de l'interface Angular compilée dans Chromium, avec serveur REST simulé.
+"""Vérification de l'interface Angular dans Chromium avec une API simulée.
 
 Prérequis optionnels de test : Python, Playwright et Chromium local.
 Exécution : npm run build puis python tests/smoke_browser.py.
@@ -14,8 +14,8 @@ DIST = FRONTEND / 'dist/stagepilot/browser'
 STATIC = FRONTEND.parent / 'src/main/resources/static'
 ORIGIN = 'http://stagepilot'
 STAGES = [
-    {'id':1,'sujet':'Application de suivi des demandes','etudiant':'Lina Kacem','enseignant':'Amine Mansour','entreprise':'Nova Informatique','dateDebut':'2027-02-01','dateFin':'2027-06-30','statut':'EN_COURS'},
-    {'id':2,'sujet':'Catalogue de produits','etudiant':'Youssef Trabelsi','enseignant':'Amine Mansour','entreprise':'Tech Solutions','dateDebut':'2027-02-01','dateFin':'2027-06-30','statut':'PLANIFIE'}
+    {'id':1,'sujet':'Application de suivi des demandes','etudiant':'Lina Kacem','enseignant':'Amine Mansour','entreprise':'Nova Informatique','dateDebut':'2026-12-01','dateFin':'2027-06-30','statut':'EN_COURS'},
+    {'id':2,'sujet':'Catalogue de produits','etudiant':'Youssef Trabelsi','enseignant':'Amine Mansour','entreprise':'Tech Solutions','dateDebut':'2027-02-01','dateFin':'2027-06-30','statut':'APPROUVE'}
 ]
 def fixture(stage):
     return {'stage':stage,'avancements':[],'livrables':[],
@@ -41,11 +41,9 @@ class Backend:
             assert req.method=='POST'
             assert '_csrf=fixture-token' in (req.post_data or '')
             self.logged_out=True
-            # Le faux serveur retourne ici la vue de connexion sans redirection réseau.
-            # La redirection réelle POST /logout est gérée par la configuration Spring.
             return route.fulfill(status=200,content_type='text/html',body='<h1>Connexion</h1>')
         if path == '/api/session':
-            return response({'role':self.role,'username':self.role+'1','nom':'Amine Mansour' if self.role=='enseignant' else 'Lina Kacem'}) if self.role else response({},401)
+            return response({'role':self.role,'id':1,'email':('amine.mansour@gmail.com' if self.role=='enseignant' else 'lina.kacem@gmail.com'),'nom':'Amine Mansour' if self.role=='enseignant' else 'Lina Kacem'}) if self.role else response({},401)
         if path == '/api/csrf':
             return response({'header':'X-CSRF-TOKEN','token':'fixture-token'})
         if path.startswith('/api/'):
@@ -102,7 +100,6 @@ def nav(page,name):
 with sync_playwright() as p:
     browser=p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH','/usr/bin/chromium'),headless=True,args=['--no-sandbox','--no-proxy-server'])
     ctx,page,backend,errors=open_workspace(browser,'etudiant')
-    # Navigation, sidebar et menu compte.
     page.get_by_role('button',name='Afficher ou masquer le menu').click()
     expect(page.locator('#sidebar')).to_be_hidden()
     page.get_by_role('button',name='Afficher ou masquer le menu').click()
@@ -153,6 +150,8 @@ with sync_playwright() as p:
     nav(page,'Étudiants suivis')
     page.locator('#stage-select').select_option('2')
     expect(page.get_by_role('heading',name='Catalogue de produits')).to_be_visible()
+    expect(page.get_by_role('button',name='Valider',exact=True)).to_have_count(0)
+    expect(page.get_by_text('Approuvé',exact=True).first).to_be_visible()
     page.locator('#stage-select').select_option('1')
     expect(page.get_by_role('heading',name='Application de suivi des demandes')).to_be_visible()
     page.get_by_role('button',name='Valider',exact=True).first.click()

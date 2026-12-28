@@ -5,7 +5,6 @@ import java.util.List;
 import tn.iit.stages.dto.*;
 import tn.iit.stages.entity.*;
 
-/** Suivi des stages par les étudiants et leurs encadrants. */
 public interface SuiviService {
     List<EtapeStage> etapes(Long stageId);
     List<Avancement> avancements(Long stageId);

@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Map;
 import jakarta.transaction.Transactional;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.annotation.Secured;
 import org.springframework.stereotype.Service;
@@ -15,12 +15,12 @@ import tn.iit.stages.entity.*;
 import tn.iit.stages.exception.*;
 import tn.iit.stages.repository.*;
 import tn.iit.stages.service.StageService;
+import tn.iit.stages.service.Pagination;
 import tn.iit.stages.service.StrategieStatistique;
 
 @Service
 @Transactional
 public class StageServiceImpl implements StageService {
-    private static final int TAILLE_PAGE = 6;
     private final StageRepository stages;
     private final EtudiantRepository etudiants;
     private final EnseignantRepository enseignants;
@@ -43,24 +43,33 @@ public class StageServiceImpl implements StageService {
 
     @Secured("ROLE_ADMIN")
     public Page<Stage> rechercher(String motCle, int page) {
-        return stages.findBySujetLike("%" + motCle + "%", PageRequest.of(Math.max(0, page), TAILLE_PAGE));
+        return rechercher(motCle, null, null, null, null, page);
+    }
+
+    @Secured("ROLE_ADMIN")
+    public Page<Stage> rechercher(String motCle, StatutStage statut, Long etudiantId,
+                                   Long enseignantId, Long entrepriseId, int page) {
+        String recherche = motCle == null ? "" : motCle.strip();
+        return Pagination.charger(page, Sort.by("id"),
+                pageable -> stages.rechercherParFiltres(recherche, statut, etudiantId,
+                        enseignantId, entrepriseId, pageable));
     }
 
     @Secured({"ROLE_ENSEIGNANT", "ROLE_ETUDIANT"})
     public List<Stage> mesStages() {
         if (courant.aRole("ROLE_ENSEIGNANT")) {
-            return stages.findByEnseignant(chargerEnseignant(courant.username()));
+            return stages.findByEnseignant(chargerEnseignant(courant.id()));
         }
-        return stages.findByEtudiant(chargerEtudiant(courant.username()));
+        return stages.findByEtudiant(chargerEtudiant(courant.id()));
     }
 
     @Secured({"ROLE_ADMIN", "ROLE_ENSEIGNANT", "ROLE_ETUDIANT"})
     public Stage consulter(Long id) {
         Stage stage = chercher(id);
         if (courant.aRole("ROLE_ADMIN")) return stage;
-        if (courant.aRole("ROLE_ETUDIANT") && stage.getEtudiant().getUsername().equals(courant.username())) return stage;
+        if (courant.aRole("ROLE_ETUDIANT") && stage.getEtudiant().getId().equals(courant.id())) return stage;
         if (courant.aRole("ROLE_ENSEIGNANT") && stage.getEnseignant() != null
-                && stage.getEnseignant().getUsername().equals(courant.username())) return stage;
+                && stage.getEnseignant().getId().equals(courant.id())) return stage;
         throw new AccessDeniedException("Vous n'avez pas accès à ce stage.");
     }
 
@@ -68,15 +77,23 @@ public class StageServiceImpl implements StageService {
     public Stage enregistrer(StageDto dto) {
         verifierDates(dto);
         Stage stage = dto.getId() == null ? new Stage() : chercher(dto.getId());
-        if (!stage.getStatut().estActif()) throw new RegleMetierException("Ce stage est clôturé.");
-        Etudiant etudiant = chargerEtudiant(dto.getUsernameEtudiant());
-        if (dto.getId() != null && !stage.getEtudiant().getUsername().equals(etudiant.getUsername())) {
+        Etudiant etudiant = chargerEtudiant(dto.getEtudiantId());
+        if (dto.getId() != null && !stage.getEtudiant().getId().equals(etudiant.getId())) {
             throw new RegleMetierException("L’étudiant d’un stage existant ne peut pas être changé.");
         }
-        verifierStageActif(etudiant, dto.getId());
+        // Modifier un stage clôturé n'ajoute aucun stage actif à l'étudiant.
+        if (stage.getStatut().estActif()) verifierStageActif(etudiant, dto.getId());
+        if ((stage.getStatut().permetReunions() || stage.getStatut() == StatutStage.TERMINE)
+                && dto.getEnseignantId() == null) {
+            throw new RegleMetierException("Un stage approuvé, en cours ou terminé doit conserver un encadrant.");
+        }
+        if (stage.getStatut() == StatutStage.EN_COURS
+                && Stage.dateCivile(dto.getDateDebut()).isAfter(java.time.LocalDate.now())) {
+            throw new RegleMetierException("Un stage en cours ne peut pas avoir une date de début future.");
+        }
         stage.setEtudiant(etudiant);
-        stage.setEnseignant(dto.getUsernameEnseignant() == null || dto.getUsernameEnseignant().isBlank()
-                ? null : chargerEnseignant(dto.getUsernameEnseignant()));
+        stage.setEnseignant(dto.getEnseignantId() == null
+                ? null : chargerEnseignant(dto.getEnseignantId()));
         stage.setEntreprise(entreprises.findById(dto.getEntrepriseId()).orElseThrow(
                 () -> new EntiteIntrouvableException("Entreprise introuvable.")));
         stage.setSujet(dto.getSujet());
@@ -88,10 +105,10 @@ public class StageServiceImpl implements StageService {
     }
 
     @Secured("ROLE_ADMIN")
-    public Stage affecter(Long id, String usernameEnseignant) {
+    public Stage affecter(Long id, Long enseignantId) {
         Stage stage = chercher(id);
         if (!stage.getStatut().estActif()) throw new RegleMetierException("Ce stage est clôturé.");
-        stage.setEnseignant(chargerEnseignant(usernameEnseignant));
+        stage.setEnseignant(chargerEnseignant(enseignantId));
         return stages.save(stage);
     }
 
@@ -101,8 +118,11 @@ public class StageServiceImpl implements StageService {
         if (!stage.getStatut().peutPasserVers(statut)) {
             throw new RegleMetierException("Transition de statut non autorisée.");
         }
-        if (statut == StatutStage.EN_COURS && stage.getEnseignant() == null) {
-            throw new RegleMetierException("Affectez un encadrant avant de démarrer le stage.");
+        if (statut == StatutStage.APPROUVE && stage.getEnseignant() == null) {
+            throw new RegleMetierException("Affectez un encadrant avant d'approuver le stage.");
+        }
+        if (statut == StatutStage.EN_COURS && !stage.peutDemarrer()) {
+            throw new RegleMetierException("Le stage doit avoir un encadrant et sa date de début doit être atteinte, sans dépasser la date de fin.");
         }
         stage.setStatut(statut);
         stages.save(stage);
@@ -119,19 +139,19 @@ public class StageServiceImpl implements StageService {
     }
 
     private void verifierStageActif(Etudiant etudiant, Long id) {
-        for (Stage stage : stages.chercherStagesActifs(etudiant, StatutStage.PLANIFIE, StatutStage.EN_COURS)) {
+        for (Stage stage : stages.chercherStagesActifs(etudiant, List.of(StatutStage.PLANIFIE, StatutStage.APPROUVE, StatutStage.EN_COURS))) {
             if (id == null || !id.equals(stage.getId())) {
                 throw new AffectationInvalideException("Cet étudiant possède déjà un stage actif.");
             }
         }
     }
 
-    private Etudiant chargerEtudiant(String username) {
-        return etudiants.findById(username).orElseThrow(() -> new EntiteIntrouvableException("Étudiant introuvable."));
+    private Etudiant chargerEtudiant(Long id) {
+        return etudiants.findById(id).orElseThrow(() -> new EntiteIntrouvableException("Étudiant introuvable."));
     }
 
-    private Enseignant chargerEnseignant(String username) {
-        return enseignants.findById(username).orElseThrow(() -> new EntiteIntrouvableException("Enseignant introuvable."));
+    private Enseignant chargerEnseignant(Long id) {
+        return enseignants.findById(id).orElseThrow(() -> new EntiteIntrouvableException("Enseignant introuvable."));
     }
 
     private void initialiserEtapes(Stage stage) {
@@ -164,6 +184,6 @@ public class StageServiceImpl implements StageService {
 
     @Secured("ROLE_ADMIN")
     public long etudiantsSansEncadrant() {
-        return stages.compterEtudiantsSansEncadrant(StatutStage.PLANIFIE, StatutStage.EN_COURS);
+        return stages.compterEtudiantsSansEncadrant(List.of(StatutStage.PLANIFIE, StatutStage.APPROUVE, StatutStage.EN_COURS));
     }
 }

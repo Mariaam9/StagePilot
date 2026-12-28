@@ -69,7 +69,7 @@ public class SuiviServiceImpl implements SuiviService {
 
     @Secured("ROLE_ENSEIGNANT")
     public ReunionSuivi enregistrerReunion(Long id, ReunionDto dto) {
-        Stage stage = stageActif(id);
+        Stage stage = stagePourReunions(id);
         obligatoire(dto.getSujet(), "Sujet");
         if (dto.getDateReunion() == null) throw new RegleMetierException("Date de réunion obligatoire.");
         ReunionSuivi reunion = dto.getId() == null ? new ReunionSuivi() : chercherReunion(id, dto.getId());
@@ -82,7 +82,7 @@ public class SuiviServiceImpl implements SuiviService {
 
     @Secured("ROLE_ENSEIGNANT")
     public void supprimerReunion(Long id, Long reunionId) {
-        stageActif(id);
+        stagePourReunions(id);
         reunions.delete(chercherReunion(id, reunionId));
     }
 
@@ -118,7 +118,13 @@ public class SuiviServiceImpl implements SuiviService {
 
     private Stage stageActif(Long id) {
         Stage stage = stages.consulter(id);
-        if (!stage.getStatut().estActif()) throw new RegleMetierException("Le stage est clôturé.");
+        if (!stage.getStatut().permetSuivi()) throw new RegleMetierException("Le suivi est réservé aux stages en cours.");
+        return stage;
+    }
+
+    private Stage stagePourReunions(Long id) {
+        Stage stage = stages.consulter(id);
+        if (!stage.getStatut().permetReunions()) throw new RegleMetierException("Le stage doit être approuvé ou en cours.");
         return stage;
     }
 

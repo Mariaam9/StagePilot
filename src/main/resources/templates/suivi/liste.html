@@ -13,7 +13,7 @@
     <article class="surface stage-card" th:each="s : ${stages}">
         <div class="card-top">
             <span class="card-person" th:if="${role == 'enseignant'}" th:text="${s.etudiant.prenom + ' ' + s.etudiant.nom}"></span>
-            <span class="status" th:classappend="${'status-' + s.statut.name()}" th:text="${s.statut.name() == 'PLANIFIE' ? 'Planifié' : (s.statut.name() == 'EN_COURS' ? 'En cours' : (s.statut.name() == 'TERMINE' ? 'Terminé' : 'Annulé'))}"></span>
+            <span class="status" th:classappend="${'status-' + s.statut.name()}" th:text="${s.statut.libelle}"></span>
         </div>
         <h2 th:text="${s.sujet}"></h2>
         <p class="card-meta"><strong>Entreprise :</strong> <span th:text="${s.entreprise.nom}"></span></p>

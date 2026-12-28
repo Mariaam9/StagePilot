@@ -1,7 +1,7 @@
 import { Component, input } from '@angular/core';
 
 const LABELS: Record<string, string> = {
-  PLANIFIE:'Planifié', EN_COURS:'En cours', TERMINE:'Terminé', ANNULE:'Annulé',
+  PLANIFIE:'Planifié', APPROUVE:'Approuvé', EN_COURS:'En cours', TERMINE:'Terminé', ANNULE:'Annulé',
   VALIDEE:'Validée', A_VALIDER:'À valider', REFUSEE:'Refusée'
 };
 

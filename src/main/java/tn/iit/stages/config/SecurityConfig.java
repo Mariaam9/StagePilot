@@ -19,6 +19,12 @@ import org.springframework.http.HttpStatus;
 @EnableWebSecurity
 @EnableMethodSecurity(securedEnabled = true)
 public class SecurityConfig {
+    // Le principal contient l'identifiant stable ; la connexion utilise l'e-mail.
+    public static final String USERS_BY_EMAIL =
+            "select id, password, activated from users where email = lower(trim(?))";
+    public static final String AUTHORITIES_BY_ID =
+            "select id, role from users where id = ?";
+
 
     @Bean
     public static PasswordEncoder passwordEncoder() {
@@ -33,10 +39,8 @@ public class SecurityConfig {
 
         auth.jdbcAuthentication()
                 .dataSource(dataSource)
-                .usersByUsernameQuery(
-                    "select username, password, actived from users where username = ?")
-                .authoritiesByUsernameQuery(
-                    "select user_username, roles_role from users_roles where user_username = ?")
+                .usersByUsernameQuery(USERS_BY_EMAIL)
+                .authoritiesByUsernameQuery(AUTHORITIES_BY_ID)
                 .rolePrefix("ROLE_")
                 .passwordEncoder(encoder);
     }
@@ -60,6 +64,7 @@ public class SecurityConfig {
             }))
             .formLogin(login -> login
                 .loginPage("/login")
+                .usernameParameter("email")
                 .defaultSuccessUrl("/", true)
                 .permitAll())
             .logout(logout -> logout

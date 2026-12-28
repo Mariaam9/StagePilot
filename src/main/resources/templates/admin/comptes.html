@@ -12,19 +12,28 @@
     <a class="btn btn-primary" th:href="@{/admin/comptes/{type}/nouveau(type=${type})}" th:text="${type == 'etudiants' ? '+ Ajouter un étudiant' : '+ Ajouter un enseignant'}"></a>
 </div>
 <div class="surface table-surface">
+    <form class="search-bar list-search" method="get" th:action="@{/admin/comptes/{type}(type=${type})}">
+        <label class="sr-only" for="mc">Rechercher par nom, prénom ou e-mail</label>
+        <input class="form-control" type="search" id="mc" name="mc" th:value="${mc}"
+               placeholder="Rechercher par nom, prénom ou e-mail">
+        <button class="btn btn-primary" type="submit"><span class="icon i-search" aria-hidden="true"></span> Rechercher</button>
+        <a class="btn btn-default" th:if="${!mc.isEmpty()}" th:href="@{/admin/comptes/{type}(type=${type})}">Réinitialiser</a>
+    </form>
     <div class="table-responsive">
         <table class="table table-hover">
-            <thead><tr><th>Identifiant</th><th>Nom</th><th>Prénom</th><th>E-mail</th><th>Actions</th></tr></thead>
+            <thead><tr><th>ID</th><th>Nom</th><th>Prénom</th><th>E-mail</th><th>Actions</th></tr></thead>
             <tbody>
-                <tr th:each="c : ${comptes}">
-                    <td th:text="${c.username}"></td>
+                <tr th:each="c : ${pageComptes.content}">
+                    <td th:text="${c.id}"></td>
                     <td th:text="${c.nom}"></td>
                     <td th:text="${c.prenom}"></td>
                     <td th:text="${c.email}"></td>
                     <td class="actions">
                         <div class="action-group">
-                            <a class="icon-btn btn btn-default btn-sm" th:href="@{/admin/comptes/{type}/{username}/modifier(type=${type},username=${c.username})}" title="Modifier" aria-label="Modifier"><span class="icon i-edit" aria-hidden="true"></span></a>
-                            <form class="inline-form" method="post" th:action="@{/admin/comptes/{type}/{username}/supprimer(type=${type},username=${c.username})}">
+                            <a class="icon-btn btn btn-default btn-sm" th:href="@{/admin/comptes/{type}/{id}/modifier(type=${type},id=${c.id})}" title="Modifier" aria-label="Modifier"><span class="icon i-edit" aria-hidden="true"></span></a>
+                            <form class="inline-form" method="post" th:action="@{/admin/comptes/{type}/{id}/supprimer(type=${type},id=${c.id})}">
+                                <input type="hidden" name="mc" th:value="${mc}">
+                                <input type="hidden" name="page" th:value="${pageComptes.number}">
                                 <button class="icon-btn btn btn-danger btn-sm" type="submit" onclick="return confirm('Supprimer ce compte ?')" title="Supprimer" aria-label="Supprimer"><span class="icon i-trash" aria-hidden="true"></span></button>
                             </form>
                         </div>
@@ -33,8 +42,25 @@
             </tbody>
         </table>
     </div>
-    <div class="empty-state" th:if="${comptes.isEmpty()}">Aucun compte enregistré.</div>
-    <div class="table-footer" th:if="${!comptes.isEmpty()}"><span th:text="${comptes.size() + ' compte(s) enregistré(s)'}"></span></div>
+    <div class="empty-state" th:if="${pageComptes.totalElements == 0}">Aucun compte trouvé.</div>
+    <div class="table-footer">
+        <div class="pagination-summary">
+            <span th:if="${pageComptes.totalElements > 0}"
+                  th:text="|Affichage ${pageComptes.number * pageComptes.size + 1}–${pageComptes.number * pageComptes.size + pageComptes.numberOfElements} sur ${pageComptes.totalElements} résultats|"></span>
+            <span th:if="${pageComptes.totalElements == 0}">0 résultat</span>
+            <span th:text="|${pageComptes.size} éléments par page|"></span>
+        </div>
+        <nav aria-label="Pagination des comptes" th:if="${pageComptes.totalPages > 1}">
+            <ul class="pagination">
+                <li th:if="${pageComptes.hasPrevious()}"><a th:href="@{/admin/comptes/{type}(type=${type},mc=${mc},page=${pageComptes.number - 1})}" aria-label="Page précédente">‹</a></li>
+                <li th:each="i : ${#numbers.sequence(pageComptes.number > 2 ? pageComptes.number - 2 : 0, pageComptes.number + 2 < pageComptes.totalPages ? pageComptes.number + 2 : pageComptes.totalPages - 1)}"
+                    th:classappend="${i == pageComptes.number ? 'active' : ''}">
+                    <a th:href="@{/admin/comptes/{type}(type=${type},mc=${mc},page=${i})}" th:attr="aria-current=${i == pageComptes.number ? 'page' : null}" th:text="${i + 1}"></a>
+                </li>
+                <li th:if="${pageComptes.hasNext()}"><a th:href="@{/admin/comptes/{type}(type=${type},mc=${mc},page=${pageComptes.number + 1})}" aria-label="Page suivante">›</a></li>
+            </ul>
+        </nav>
+    </div>
 </div>
 </main>
 </body>

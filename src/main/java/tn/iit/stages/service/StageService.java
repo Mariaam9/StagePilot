@@ -8,13 +8,14 @@ import tn.iit.stages.dto.StageDto;
 import tn.iit.stages.entity.Stage;
 import tn.iit.stages.entity.StatutStage;
 
-/** Gestion, affectation et consultation des stages. */
 public interface StageService {
     Page<Stage> rechercher(String motCle, int page);
+    Page<Stage> rechercher(String motCle, StatutStage statut, Long etudiantId,
+                            Long enseignantId, Long entrepriseId, int page);
     List<Stage> mesStages();
     Stage consulter(Long id);
     Stage enregistrer(StageDto dto);
-    Stage affecter(Long id, String usernameEnseignant);
+    Stage affecter(Long id, Long enseignantId);
     void changerStatut(Long id, StatutStage statut);
     Map<String, Long> statistiquesParStatut();
     Map<String, Long> statistiquesParEntreprise();

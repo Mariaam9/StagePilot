@@ -34,7 +34,6 @@ export class StageDialogComponent {
     return this.store.data()?.stage.sujet || '';
   });
   constructor() {
-    // DOM natif uniquement pour la fenêtre modale ; tout le contenu est un template Angular.
     effect(() => {
       const dialog = this.element()?.nativeElement;
       const state = this.store.dialog();
