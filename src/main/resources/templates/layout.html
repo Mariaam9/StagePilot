@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title layout:title-pattern="$CONTENT_TITLE - StagePilot">StagePilot</title>
+    <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+        <a class="brand" th:href="@{/}"><span class="logo-mark" aria-hidden="true"></span><span><span class="brand-name">StagePilot</span><span class="brand-sub">Portail universitaire</span></span></a>
+        <nav aria-label="Navigation principale">
+            <ul class="nav-links" th:if="${role == 'admin'}">
+                <li><a th:href="@{/admin}" th:classappend="${parStatut != null ? 'active' : ''}" ><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 10l9-7 9 7v10h-6v-6H9v6H3z"/></svg></span>Tableau de bord</a></li>
+<li><a th:href="@{/admin/comptes/etudiants}" th:classappend="${type == 'etudiants' ? 'active' : ''}" ><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="3"/><path d="M2 20v-3a7 7 0 0 1 14 0v3M17 4a3 3 0 0 1 0 6M19 13a5 5 0 0 1 3 5v2"/></svg></span>Étudiants</a></li>
+<li><a th:href="@{/admin/comptes/enseignants}" th:classappend="${type == 'enseignants' ? 'active' : ''}" ><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5zM6 11v6c4 4 8 4 12 0v-6M22 9v6"/></svg></span>Enseignants</a></li>
+<li><a th:href="@{/admin/entreprises}" th:classappend="${(entreprise != null || (entreprises != null && stageDto == null && pageStages == null)) ? 'active' : ''}" ><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V6l7-3 7 3v15M9 9h1M14 9h1M9 13h1M14 13h1M10 21v-4h4v4"/></svg></span>Entreprises</a></li>
+<li><a th:href="@{/admin/stages}" th:classappend="${(pageStages != null || stageDto != null) ? 'active' : ''}" ><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18M10 13v2h4v-2"/></svg></span>Stages</a></li>
+            </ul>
+            <ul class="nav-links" th:if="${role == 'enseignant' || role == 'etudiant'}">
+                <li><a th:href="@{/csr/}"><span class="icon i-home" aria-hidden="true"></span> Tableau de bord</a></li>
+                <li><a class="active" th:href="@{/{role}(role=${role})}"><span class="icon i-briefcase" aria-hidden="true"></span><span th:text="${role == 'enseignant' ? 'Étudiants suivis' : 'Mon stage'}"></span></a></li>
+                <li><a href="/csr/#/avancements"><span class="icon i-chart" aria-hidden="true"></span> Avancements</a></li>
+                <li><a href="/csr/#/livrables"><span class="icon i-file" aria-hidden="true"></span> Livrables</a></li>
+                <li><a href="/csr/#/reunions"><span class="icon i-calendar" aria-hidden="true"></span> Réunions</a></li>
+                <li><a href="/csr/#/observations"><span class="icon i-message" aria-hidden="true"></span> Observations</a></li>
+            </ul>
+        </nav>
+        <form th:if="${role != null}" class="sidebar-footer sidebar-logout" method="post" th:action="@{/logout}"><button type="submit"><span class="icon i-logout" aria-hidden="true"></span> Déconnexion</button></form>
+    </aside>
+    <div class="workspace">
+        <header class="topbar">
+            <div class="topbar-leading"><button class="icon-btn menu-toggle" id="sidebar-toggle" type="button" aria-label="Afficher ou masquer le menu" aria-controls="sidebar" aria-expanded="true"><span class="icon i-menu" aria-hidden="true"></span></button>
+            <div class="breadcrumb-text"><strong id="ssr-page-title" th:text="${role == 'admin' ? 'Administration' : (role == 'enseignant' ? 'Espace enseignant' : (role == 'etudiant' ? 'Espace étudiant' : 'Suivi des stages'))}"></strong></div></div>
+            <div class="account" th:if="${role != null}">
+                <button type="button" class="account-toggle" id="account-toggle" aria-expanded="false" aria-controls="account-menu">
+                    <span class="avatar" data-session-avatar aria-hidden="true" th:text="${role == 'admin' ? 'A' : 'E'}"></span>
+                    <span class="account-text"><span data-session-name th:text="${role}"></span><small th:text="${role == 'admin' ? 'Administrateur' : (role == 'enseignant' ? 'Enseignant' : 'Étudiant')}"></small></span>
+                    <span class="icon i-chevron" aria-hidden="true"></span>
+                </button>
+                <div id="account-menu" class="account-menu" hidden><span data-session-name th:text="${role}"></span>
+                    <form method="post" th:action="@{/logout}"><button type="submit" class="menu-logout"><span class="icon i-logout" aria-hidden="true"></span> Déconnexion</button></form>
+                </div>
+            </div>
+        </header>
+        <div class="content">
+            <div th:if="${erreur != null}" class="alert alert-danger" role="alert" th:text="${erreur}"></div>
+            <main layout:fragment="content"></main>
+        </div>
+    </div>
+</div>
+<script th:src="@{/js/navigation.js}" defer></script>
+</body>
+</html>

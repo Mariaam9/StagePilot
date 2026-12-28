@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Connexion - StagePilot</title>
+    <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/login.css}">
+</head>
+<body class="login-page">
+    <main class="login-shell">
+        <aside class="login-brand" aria-label="Présentation de StagePilot">
+            <div class="brand">
+                <span class="login-brand-icon" aria-hidden="true"><span class="logo-mark"><span class="cap-detail"></span></span></span>
+                <span class="brand-name">Stage<span>Pilot</span></span>
+            </div>
+
+            <div class="login-preview" aria-label="Aperçu du suivi d'un stage">
+                <span class="preview-caption">Aperçu du suivi</span>
+                <div class="preview-deadline" aria-hidden="true">
+                    <span class="deadline-icon"><span class="icon i-calendar"></span></span>
+                    <div><span>Prochaine échéance</span><strong>12 janvier</strong></div>
+                </div>
+                <div class="preview-progress" aria-hidden="true">
+                    <div class="preview-progress-title"><strong>Semaine 9 sur 14</strong><span>64 %</span></div>
+                    <div class="preview-track"><span></span></div>
+                    <ul class="preview-checklist">
+                        <li><span class="preview-check completed"><span class="icon i-check"></span></span>Convention signée</li>
+                        <li><span class="preview-check completed"><span class="icon i-check"></span></span>Rapport intermédiaire</li>
+                        <li><span class="preview-check"></span>Visite de l'encadrant</li>
+                        <li><span class="preview-check"></span>Soutenance</li>
+                    </ul>
+                </div>
+                <div class="preview-hours" aria-hidden="true">
+                    <div class="preview-hours-title"><span class="preview-ring"></span><span>Heures<br>validées</span></div>
+                    <div class="preview-bars"><span></span><span></span><span></span><span></span><span></span></div>
+                </div>
+            </div>
+
+            <div class="login-brand-copy">
+                <p class="login-tagline">Votre stage,<br>bien suivi.</p>
+                <p class="login-description">Étapes, documents et échéances réunis au même endroit, pour les stagiaires comme pour les encadrants.</p>
+            </div>
+        </aside>
+        <section class="login-content" aria-labelledby="login-title">
+            <div class="login-form-wrap">
+                <div class="login-heading">
+                    <div class="login-emblem" aria-hidden="true"><span class="logo-mark"><span class="cap-detail"></span></span></div>
+                    <h1 id="login-title">Bienvenue sur StagePilot</h1>
+                    <p>Connectez-vous à votre espace.</p>
+                </div>
+                <div class="alert alert-danger" role="alert" th:if="${param.error}">E-mail ou mot de passe incorrect.</div>
+                <form th:action="@{/login}" method="post">
+                    <div class="form-group">
+                        <label for="email">E-mail</label>
+                        <div class="login-input">
+                            <span class="icon i-user" aria-hidden="true"></span>
+                            <input class="form-control" type="email" id="email" name="email" placeholder="utilisateur@domaine.extension" pattern="^[^\s@]+@(?:[a-zA-Z0-9](?:[a-zA-Z0-9\-]*[a-zA-Z0-9])?\.)+[a-zA-Z]{2,}$" title="Utilisez le format utilisateur@domaine.extension" autocomplete="username" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="password">Mot de passe</label>
+                        <div class="login-input login-password">
+                            <span class="icon i-lock" aria-hidden="true"></span>
+                            <input class="form-control" type="password" id="password" name="password" placeholder="Votre mot de passe" autocomplete="current-password" required>
+                            <button class="password-toggle" type="button" aria-label="Afficher le mot de passe" aria-pressed="false" title="Afficher le mot de passe">
+                                <span class="icon i-eye" aria-hidden="true"></span>
+                            </button>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">Se connecter <span class="icon i-arrow" aria-hidden="true"></span></button>
+                </form>
+                <p class="login-access-note"><span class="icon i-shield" aria-hidden="true"></span>Accès réservé aux comptes autorisés</p>
+            </div>
+            <footer class="login-footer">© 2026 StagePilot</footer>
+        </section>
+    </main>
+    <script>
+        const password = document.getElementById("password");
+        const toggle = document.querySelector(".password-toggle");
+        toggle.addEventListener("click", function () {
+            const visible = password.type === "password";
+            password.type = visible ? "text" : "password";
+            toggle.setAttribute("aria-pressed", String(visible));
+            const label = visible ? "Masquer le mot de passe" : "Afficher le mot de passe";
+            toggle.setAttribute("aria-label", label);
+            toggle.title = label;
+            toggle.querySelector(".icon").className = "icon " + (visible ? "i-eye-off" : "i-eye");
+        });
+    </script>
+</body>
+</html>

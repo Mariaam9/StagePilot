@@ -1,0 +1,86 @@
+@if (store.data(); as d) {
+  @switch (kind()) {
+    @case ('overview') {
+      <ng-container *ngTemplateOutlet="info"></ng-container>
+      <section class="surface"><h2>Progression</h2><ng-container *ngTemplateOutlet="progress"></ng-container></section>
+      <section class="surface"><h2>Étapes du stage</h2><ng-container *ngTemplateOutlet="steps"></ng-container></section>
+    }
+    @case ('info') { <ng-container *ngTemplateOutlet="info"></ng-container> }
+    @case ('progress') { <ng-container *ngTemplateOutlet="progress"></ng-container> }
+    @case ('etapes') { <ng-container *ngTemplateOutlet="steps"></ng-container> }
+    @case ('stage-list') {
+      <div class="table-responsive"><table class="table">
+        <thead><tr><th>Étudiant</th><th>Sujet</th><th>Entreprise</th><th>Statut</th><th>Action</th></tr></thead>
+        <tbody>@for (s of store.stages(); track s.id) {
+          <tr><td>{{s.etudiant}}</td><td>{{s.sujet}}</td><td>{{s.entreprise}}</td><td><app-status [value]="s.statut"/></td>
+            <td><button class="btn btn-default icon-btn" type="button" (click)="choose(s.id)" [disabled]="store.busy()" title="Sélectionner ce stage" aria-label="Sélectionner ce stage"><span class="icon i-arrow"></span></button></td></tr>
+        } @empty { <tr><td colspan="5" class="empty-state">Aucun stage disponible.</td></tr> }</tbody>
+      </table></div>
+    }
+    @case ('avancements') {
+      <div class="timeline">
+        @for (a of sortedAvancements(); track a.id) { <article class="timeline-item"><span class="timeline-date">{{date(a.dateDeclaration)}}</span><div>{{a.description}}</div></article> }
+        @empty { <div class="empty-state">Aucun avancement déclaré.</div> }
+      </div>
+    }
+    @case ('livrables') {
+      @if (sortedLivrables().length) {
+        <div class="table-responsive"><table class="table"><thead><tr><th>Titre</th><th>Date de dépôt</th><th>Lien</th><th>Détails</th></tr></thead>
+          <tbody>@for (l of sortedLivrables(); track l.id) { <tr><td><span class="icon i-file"></span> {{l.titre}}</td><td>{{date(l.dateDepot)}}</td>
+            <td>@if(link(l.lien); as url) { <a class="btn btn-default icon-btn" [href]="url" target="_blank" rel="noopener noreferrer" title="Ouvrir le lien" aria-label="Ouvrir le lien"><span class="icon i-external"></span></a> } @else { — }</td>
+            <td><button type="button" class="btn btn-default icon-btn" (click)="store.showLivrable(l)" title="Consulter" aria-label="Consulter"><span class="icon i-eye"></span></button></td></tr> }</tbody>
+        </table></div>
+      } @else { <div class="empty-state">Aucun livrable.</div> }
+    }
+    @case ('reunions') { <app-calendar/> }
+    @case ('observations') {
+      @for (o of sortedObservations(); track o.id) { <ng-container *ngTemplateOutlet="observation; context: {$implicit:o}"></ng-container> }
+      @empty { <div class="empty-state">Aucune observation.</div> }
+    }
+    @case ('latest-observation') {
+      @if (sortedObservations()[0]; as o) { <ng-container *ngTemplateOutlet="observation; context: {$implicit:o}"></ng-container> }
+      @else { <div class="empty-state">Aucune observation.</div> }
+    }
+    @case ('weekly') {
+      <p class="text-muted chart-note">Avancements déclarés pendant les 4 dernières semaines</p>
+      <div class="weekly-chart">@for (bin of weekly(); track bin.label) {
+        <div class="weekly-col"><span>{{bin.n}}</span><div class="weekly-track"><div class="weekly-bar" [style.height.%]="bin.pct"></div></div><small>{{bin.label}}</small></div>
+      }</div>
+    }
+    @case ('donut') {
+      <div class="progress-chart"><div class="donut" [style.background]="gradient()">
+        <div class="donut-center"><strong>{{store.progress().pct}}%</strong><small>Étapes validées</small></div></div>
+        <div class="chart-legend">
+          <div class="legend-row"><span class="legend-dot dot-green"></span><span>Validées</span><strong>{{store.progress().done}}</strong></div>
+          <div class="legend-row"><span class="legend-dot dot-amber"></span><span>À valider</span><strong>{{store.progress().waiting}}</strong></div>
+          <div class="legend-row"><span class="legend-dot dot-red"></span><span>Refusées</span><strong>{{store.progress().refused}}</strong></div>
+        </div></div>
+    }
+  }
+  <ng-template #info>
+    <div class="stage-summary">@for (item of summary(); track item[0]) {
+      <div><span class="info-label">{{item[0]}}</span><span class="info-value">{{item[1] || 'Non affecté'}}</span></div>
+    }</div>
+  </ng-template>
+  <ng-template #progress>
+    <div class="progress-title"><span>{{store.progress().done}}/{{store.progress().all}} étapes validées</span><span class="status status-VALIDEE">{{store.progress().pct}} %</span></div>
+    <div class="bar-track"><div class="bar-fill fill-green" [style.width.%]="store.progress().pct"></div></div>
+  </ng-template>
+  <ng-template #steps>
+    <div class="step-list">@for (step of d.etapes; track step.id) {
+      <div class="step-row"><span [class]="'step-dot status-'+step.statut"><span [class]="'icon i-'+(step.statut==='VALIDEE'?'check':step.statut==='REFUSEE'?'close':'clock')" aria-hidden="true"></span></span>
+        <span class="step-title">{{step.libelle}}</span><app-status [value]="step.statut"/>
+        @if (store.teacher() && store.active() && step.statut!=='VALIDEE') {
+          <button type="button" title="Valider" aria-label="Valider" class="btn btn-primary icon-btn" [disabled]="store.busy()" (click)="store.changeStep(step.id,'VALIDEE')"><span class="icon i-check"></span></button>
+          @if(step.statut==='A_VALIDER') { <button type="button" title="Refuser" aria-label="Refuser" class="btn btn-danger icon-btn" [disabled]="store.busy()" (click)="store.changeStep(step.id,'REFUSEE')"><span class="icon i-close"></span></button> }
+        }
+      </div>
+    } @empty { <div class="empty-state">Aucune étape enregistrée.</div> }</div>
+  </ng-template>
+  <ng-template #observation let-o>
+    <article class="observation-card"><div class="record-date">{{date(o.dateObservation)}}</div>
+      <div class="observation-box"><span><span class="icon i-message"></span> Observation</span><p>{{o.contenu}}</p></div>
+      @if(o.recommandation) { <div class="recommendation-box"><span><span class="icon i-check"></span> Recommandation</span><p>{{o.recommandation}}</p></div> }
+    </article>
+  </ng-template>
+}

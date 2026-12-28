@@ -1,0 +1,73 @@
+@if (store.loading()) {
+  <div class="surface empty-state" role="status">Chargement du stage…</div>
+} @else if (store.data(); as data) {
+  @switch (section()) {
+    @case ('dashboard') {
+      <div class="page-heading"><div><h1>Bonjour, {{store.name().split(' ')[0]}}</h1><p>{{store.teacher()?'Voici les stages que vous encadrez.':'Voici le suivi de votre stage.'}}</p></div></div>
+      @if (store.teacher()) {
+        <div class="metrics-grid csr-metrics">
+          <app-metric label="Stages suivis" [value]="store.stages().length" icon="briefcase"/>
+          <app-metric label="En cours" [value]="enCours()" icon="clock"/>
+          <app-metric label="Terminés" [value]="termines()" icon="check" color="green"/>
+        </div>
+        <section class="surface table-surface"><h2>Étudiants suivis</h2><app-stage-content kind="stage-list"/></section>
+      }
+      <section class="surface stage-banner"><div class="banner-mark"><span class="icon i-briefcase"></span></div>
+        <div class="banner-copy"><app-status [value]="data.stage.statut"/><h2>{{data.stage.sujet}}</h2>
+          <div class="banner-meta"><span><span class="icon i-briefcase"></span>{{data.stage.entreprise}}</span><span><span class="icon i-user"></span>{{store.teacher()?data.stage.etudiant:data.stage.enseignant || 'Non affecté'}}</span><span><span class="icon i-calendar"></span>{{date(data.stage.dateDebut)}} – {{date(data.stage.dateFin)}}</span></div>
+        </div><a class="btn btn-primary" routerLink="/stage">Voir {{store.teacher()?'le':'mon'}} stage <span class="icon i-arrow"></span></a>
+      </section>
+      <div class="metrics-grid csr-metrics">
+        <app-metric label="Étapes validées" [value]="store.progress().done+'/'+store.progress().all" icon="check" color="green"/>
+        <app-metric label="Avancements" [value]="data.avancements.length" icon="chart"/>
+        <app-metric label="Livrables" [value]="data.livrables.length" icon="file" color="indigo"/>
+      </div>
+      <div class="dashboard-grid">
+        <section class="surface"><h2>Activité de suivi</h2><app-stage-content kind="weekly"/></section>
+        <section class="surface"><h2>Progression du stage</h2><app-stage-content kind="donut"/></section>
+      </div>
+      <div class="dashboard-grid">
+        <section class="surface"><h2>Activité récente</h2>
+          @for (r of recent(); track $index) { <article class="activity-item"><span class="activity-symbol"><span [class]="'icon i-'+r.i"></span></span><div><span>{{r.t}}</span><p>{{r.s}}</p></div><small>{{date(r.d)}}</small></article> }
+          @empty { <div class="empty-state">Aucune activité.</div> }
+        </section>
+        <section class="surface"><h2>Prochaine réunion</h2>
+          @if (nextMeeting(); as meeting) { <div class="meeting-card"><div class="meeting-date">{{date(meeting.dateReunion)}}</div><div>{{meeting.sujet}}</div></div> }
+          @else { <div class="empty-state">Aucune réunion à venir.</div> }
+        </section>
+      </div>
+    }
+    @case ('stage') {
+      <div class="page-heading"><div><h1>{{store.teacher()?'Étudiants suivis':'Mon stage'}}</h1><p>{{store.teacher()?'Consultez les stages affectés et sélectionnez un étudiant.':'Consultez les informations et la progression de votre stage.'}}</p></div></div>
+      @if (store.teacher()) { <section class="surface table-surface"><h2>Stages affectés</h2><app-stage-content kind="stage-list"/></section> }
+      <section class="surface"><h2>{{data.stage.sujet}}</h2><app-status [value]="data.stage.statut"/><app-stage-content kind="info"/>
+        <div class="form-actions"><button type="button" class="btn btn-primary" (click)="store.showDetails()"><span class="icon i-eye"></span> Consulter le suivi détaillé</button></div>
+      </section>
+      <section class="surface"><h2>Progression du stage</h2><app-stage-content kind="progress"/></section>
+      <div class="dashboard-grid"><section class="surface"><h2>Étapes du stage</h2><app-stage-content kind="etapes"/></section><section class="surface"><h2>Dernière observation</h2><app-stage-content kind="latest-observation"/></section></div>
+    }
+    @case ('avancements') {
+      <div class="page-heading"><div><h1>{{store.teacher()?'Avancements':'Mes avancements'}}</h1><p>{{data.avancements.length}} avancement(s) déclaré(s)</p></div>
+        @if (!store.teacher() && store.active()) { <button type="button" class="btn btn-primary" [disabled]="store.busy()" (click)="store.openForm('avancements')"><span class="icon i-plus"></span> Déclarer un avancement</button> }
+      </div><section class="surface"><h2>Historique des avancements</h2><app-stage-content kind="avancements"/></section>
+    }
+    @case ('livrables') {
+      <div class="page-heading"><div><h1>{{store.teacher()?'Livrables':'Mes livrables'}}</h1><p>{{data.livrables.length}} livrable(s) déposé(s)</p></div>
+        @if (!store.teacher() && store.active()) { <button type="button" class="btn btn-primary" [disabled]="store.busy()" (click)="store.openForm('livrables')"><span class="icon i-plus"></span> Déposer un livrable</button> }
+      </div><section class="surface"><h2>Liste des livrables</h2><app-stage-content kind="livrables"/></section>
+    }
+    @case ('reunions') {
+      <div class="page-heading"><div><h1>Réunions</h1><p>{{store.teacher()?'Planifiez et consultez les réunions de suivi.':'Consultez les réunions de suivi de votre stage.'}}</p></div>
+        @if (store.teacher() && store.meetingsAllowed()) { <button type="button" class="btn btn-primary" [disabled]="store.busy()" (click)="store.openForm('reunions')"><span class="icon i-plus"></span> Ajouter une réunion</button> }
+      </div><app-stage-content kind="reunions"/>
+    }
+    @case ('observations') {
+      <div class="page-heading"><div><h1>Observations</h1><p>Retrouvez les observations et recommandations de l’encadrant.</p></div>
+        @if (store.teacher() && store.active()) { <button type="button" class="btn btn-primary" [disabled]="store.busy()" (click)="store.openForm('observations')"><span class="icon i-plus"></span> Ajouter une observation</button> }
+      </div><section class="surface"><h2>Observations et recommandations</h2><app-stage-content kind="observations"/></section>
+    }
+  }
+} @else {
+  <div class="page-heading"><div><h1>Votre espace de suivi</h1></div></div>
+  <div class="surface empty-state">Aucun stage disponible.</div>
+}

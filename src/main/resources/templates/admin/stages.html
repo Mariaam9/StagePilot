@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout}">
+<head><title>Stages</title></head>
+<body>
+<main layout:fragment="content">
+
+<div class="page-heading">
+    <div><h1>Stages</h1><p>Gérez les affectations et le suivi des stages.</p></div>
+    <a class="btn btn-primary" th:href="@{/admin/stages/nouveau}">+ Créer un stage</a>
+</div>
+<div class="surface table-surface">
+    <form class="stage-filters" method="get" th:action="@{/admin/stages}" aria-label="Recherche et filtres des stages">
+        <div class="search-bar list-search">
+            <label class="sr-only" for="mc">Recherche par sujet</label>
+            <input class="form-control" type="search" id="mc" name="mc" th:value="${mc}" placeholder="Rechercher par sujet">
+            <button class="btn btn-primary" type="submit"><span class="icon i-search" aria-hidden="true"></span> Rechercher</button>
+            <a class="btn btn-default" th:href="@{/admin/stages}">Réinitialiser</a>
+        </div>
+        <div class="stage-filter-grid">
+            <div>
+                <label for="filtre-statut">Statut</label>
+                <select class="form-control" id="filtre-statut" name="statut">
+                    <option value="">Tous les statuts</option>
+                    <option th:each="st : ${statuts}" th:value="${st.name()}" th:text="${st.libelle}" th:selected="${statut == st}"></option>
+                </select>
+            </div>
+            <div>
+                <label for="filtre-entreprise">Entreprise</label>
+                <select class="form-control" id="filtre-entreprise" name="entrepriseId">
+                    <option value="">Toutes les entreprises</option>
+                    <option th:each="e : ${entreprises}" th:value="${e.id}" th:text="${e.nom}" th:selected="${entrepriseId == e.id}"></option>
+                </select>
+            </div>
+            <div>
+                <label for="filtre-enseignant">Encadrant</label>
+                <select class="form-control" id="filtre-enseignant" name="enseignantId">
+                    <option value="">Tous les encadrants</option>
+                    <option value="0" th:selected="${enseignantId != null and enseignantId == 0}">Non affecté</option>
+                    <option th:each="e : ${enseignants}" th:value="${e.id}" th:text="${e.prenom + ' ' + e.nom}" th:selected="${enseignantId == e.id}"></option>
+                </select>
+            </div>
+            <div>
+                <label for="filtre-etudiant">Étudiant</label>
+                <select class="form-control" id="filtre-etudiant" name="etudiantId">
+                    <option value="">Tous les étudiants</option>
+                    <option th:each="e : ${etudiants}" th:value="${e.id}" th:text="${e.prenom + ' ' + e.nom}" th:selected="${etudiantId == e.id}"></option>
+                </select>
+            </div>
+        </div>
+    </form>
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead><tr><th>Sujet</th><th>Étudiant</th><th>Encadrant</th><th>Entreprise</th><th>Statut</th><th>Actions</th></tr></thead>
+            <tbody>
+                <tr th:each="s : ${pageStages.content}">
+                    <td><strong th:text="${s.sujet}"></strong></td>
+                    <td th:text="${s.etudiant.prenom + ' ' + s.etudiant.nom}"></td>
+                    <td th:text="${s.enseignant == null ? 'Non affecté' : s.enseignant.prenom + ' ' + s.enseignant.nom}"></td>
+                    <td th:text="${s.entreprise.nom}"></td>
+                    <td><span class="status" th:classappend="${'status-' + s.statut.name()}" th:text="${s.statut.libelle}"></span></td>
+                    <td class="actions stage-actions-cell">
+                        <div class="action-group stage-actions">
+                            <a class="icon-btn btn btn-default btn-sm" th:href="@{/admin/stages/{id}/modifier(id=${s.id})}" title="Modifier / affecter" aria-label="Modifier / affecter"><span class="icon i-edit" aria-hidden="true"></span></a>
+                            <form class="inline-form" method="post" th:action="@{/admin/stages/{id}/statut(id=${s.id})}">
+                                <button class="icon-btn btn btn-primary btn-sm" type="submit" name="statut" value="APPROUVE"
+                                        th:disabled="${s.statut.name() != 'PLANIFIE' or s.enseignant == null}"
+                                        th:title="${s.statut.name() == 'PLANIFIE' and s.enseignant == null ? 'Affecter un encadrant avant d’approuver' : 'Approuver'}" aria-label="Approuver">
+                                    <span class="icon i-check" aria-hidden="true"></span>
+                                </button>
+                                <button class="icon-btn btn btn-primary btn-sm" type="submit" name="statut" value="EN_COURS"
+                                        th:disabled="${!s.peutDemarrer()}"
+                                        th:title="${s.statut.name() == 'APPROUVE' and !s.peutDemarrer() ? 'Démarrage impossible : vérifier la période et l’encadrant' : 'Démarrer'}" aria-label="Démarrer">
+                                    <span class="icon i-play" aria-hidden="true"></span>
+                                </button>
+                                <button class="icon-btn btn btn-primary btn-sm" type="submit" name="statut" value="TERMINE"
+                                        th:disabled="${s.statut.name() != 'EN_COURS'}" title="Terminer" aria-label="Terminer"
+                                        onclick="return confirm('Terminer ce stage ?')">
+                                    <span class="icon i-flag" aria-hidden="true"></span>
+                                </button>
+                                <button class="icon-btn btn btn-danger btn-sm" type="submit" name="statut" value="ANNULE"
+                                        th:disabled="${!s.statut.estActif()}" title="Annuler" aria-label="Annuler"
+                                        onclick="return confirm('Annuler ce stage ?')">
+                                    <span class="icon i-close" aria-hidden="true"></span>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="empty-state" th:if="${pageStages.totalElements == 0}">Aucun stage trouvé.</div>
+    <div class="table-footer">
+        <div class="pagination-summary">
+            <span th:if="${pageStages.totalElements > 0}"
+                  th:text="|Affichage ${pageStages.number * pageStages.size + 1}–${pageStages.number * pageStages.size + pageStages.numberOfElements} sur ${pageStages.totalElements} résultats|"></span>
+            <span th:if="${pageStages.totalElements == 0}">0 résultat</span>
+            <span th:text="|${pageStages.size} éléments par page|"></span>
+        </div>
+        <nav aria-label="Pagination des stages" th:if="${pageStages.totalPages > 1}">
+            <ul class="pagination">
+                <li th:if="${pageStages.hasPrevious()}"><a th:href="@{/admin/stages(page=${pageStages.number - 1},mc=${mc},statut=${statut},etudiantId=${etudiantId},enseignantId=${enseignantId},entrepriseId=${entrepriseId})}" aria-label="Page précédente">‹</a></li>
+                <li th:each="i : ${#numbers.sequence(pageStages.number > 2 ? pageStages.number - 2 : 0, pageStages.number + 2 < pageStages.totalPages ? pageStages.number + 2 : pageStages.totalPages - 1)}"
+                    th:classappend="${i == pageStages.number ? 'active' : ''}">
+                    <a th:href="@{/admin/stages(page=${i},mc=${mc},statut=${statut},etudiantId=${etudiantId},enseignantId=${enseignantId},entrepriseId=${entrepriseId})}" th:attr="aria-current=${i == pageStages.number ? 'page' : null}" th:text="${i + 1}"></a>
+                </li>
+                <li th:if="${pageStages.hasNext()}"><a th:href="@{/admin/stages(page=${pageStages.number + 1},mc=${mc},statut=${statut},etudiantId=${etudiantId},enseignantId=${enseignantId},entrepriseId=${entrepriseId})}" aria-label="Page suivante">›</a></li>
+            </ul>
+        </nav>
+    </div>
+</div>
+</main>
+</body>
+</html>

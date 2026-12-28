@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout}">
+<head><title>Action impossible</title></head>
+<body>
+<main layout:fragment="content">
+
+<section class="surface error-panel">
+    <div class="heading-icon" aria-hidden="true">!</div>
+    <h1>Action impossible</h1>
+    <p>Vous pouvez revenir à votre espace pour poursuivre votre travail.</p>
+    <a class="btn btn-primary" th:href="@{/}">Retour à l’accueil</a>
+</section>
+</main>
+</body>
+</html>

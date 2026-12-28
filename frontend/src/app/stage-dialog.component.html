@@ -1,0 +1,38 @@
+<dialog #dialog class="suivi-dialog" id="dialog" aria-labelledby="dialog-title" (cancel)="cancel($event)" (close)="onClosed()">
+  <header class="dialog-header"><div><h2 id="dialog-title">{{title()}}</h2><p>{{subtitle()}}</p></div>
+    <button type="button" class="icon-btn dialog-close" id="dialog-close" title="Fermer" aria-label="Fermer" [disabled]="store.busy()" (click)="store.closeDialog()" autofocus><span class="icon i-close" aria-hidden="true"></span></button>
+  </header>
+  <section class="dialog-body">
+    @if (store.dialog(); as d) {
+      @if (store.dialogError()) { <div class="alert alert-danger" role="alert">{{store.dialogError()}}</div> }
+      @switch (d.mode) {
+        @case ('detail') {
+          <div class="detail-tabs" role="tablist">
+            @for (tab of tabs; track tab.id) { <button type="button" role="tab" [attr.aria-selected]="d.tab===tab.id" [class.active]="d.tab===tab.id" [disabled]="store.busy()" (click)="store.showDetails(tab.id)">{{tab.label}}</button> }
+          </div>
+          <div role="tabpanel"><app-stage-content [kind]="d.tab"/></div>
+        }
+        @case ('form') {
+          <form #form="ngForm" (ngSubmit)="form.valid && store.submitForm()">
+            @for (field of d.fields; track field.name) {
+              <div class="form-group">
+                <label [for]="'modal-'+field.name">{{field.label}}{{field.required?' *':''}}</label>
+                @if (field.type==='textarea') {
+                  <textarea class="form-control" rows="4" [id]="'modal-'+field.name" [name]="field.name" [(ngModel)]="field.value" [required]="field.required" [maxlength]="field.max" [disabled]="store.busy()"></textarea>
+                } @else {
+                  <input class="form-control" [type]="field.type" [id]="'modal-'+field.name" [name]="field.name" [(ngModel)]="field.value" [required]="field.required" [attr.maxlength]="field.type==='date'?null:field.max" [disabled]="store.busy()">
+                }
+              </div>
+            }
+            <div class="form-actions"><button type="button" class="btn btn-default" [disabled]="store.busy()" (click)="store.closeDialog()">Annuler</button><button type="submit" class="btn btn-primary" [disabled]="form.invalid || store.busy()"><span class="icon i-check"></span> Enregistrer</button></div>
+          </form>
+        }
+        @case ('livrable') {
+          <p>Date de dépôt : {{date(d.record.dateDepot)}}</p><p class="record-content">{{d.record.description || 'Aucune description.'}}</p>
+          @if(link(d.record.lien); as url) { <a class="btn btn-default" [href]="url" target="_blank" rel="noopener noreferrer"><span class="icon i-external"></span> Ouvrir le lien</a> }
+        }
+        @case ('reunion') { <p>Date : {{date(d.record.dateReunion)}}</p><p class="record-content">{{d.record.compteRendu || 'Aucun compte rendu enregistré.'}}</p> }
+      }
+    }
+  </section>
+</dialog>
