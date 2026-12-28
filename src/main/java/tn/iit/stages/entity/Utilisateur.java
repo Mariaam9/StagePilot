@@ -5,16 +5,19 @@ import jakarta.persistence.Column;
 import jakarta.persistence.DiscriminatorColumn;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
 import jakarta.persistence.Inheritance;
 import jakarta.persistence.InheritanceType;
-import jakarta.persistence.JoinTable;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToMany;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.Pattern;
+import java.util.Locale;
 import jakarta.validation.constraints.Size;
-import java.util.ArrayList;
-import java.util.Collection;
 
 @Entity
 @Table(name = "users")
@@ -22,9 +25,8 @@ import java.util.Collection;
 @DiscriminatorColumn(name = "TYPE_UTILISATEUR")
 public abstract class Utilisateur {
     @Id
-    @Size(min = 3, max = 60)
-    @Column(length = 60)
-    private String username;
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
 
     @NotNull
     @Size(min = 1, max = 60)
@@ -36,32 +38,34 @@ public abstract class Utilisateur {
     @Column(length = 60)
     private String prenom;
 
-    @NotNull
-    @Size(min = 1, max = 100)
-    @Column(length = 100)
+    @NotBlank
+    @Email
+    @Pattern(regexp = "^[^\\s@]+@(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?\\.)+[a-zA-Z]{2,}$",
+            message = "Utilisez le format utilisateur@domaine.extension.")
+    @Size(max = 100)
+    @Column(length = 100, nullable = false, unique = true)
     private String email;
 
     @JsonIgnore
     @Column(length = 100)
     private String password;
 
-    private boolean actived = true;
+    private boolean activated = true;
 
-    @ManyToMany
-    @JoinTable(name = "users_roles",
-            joinColumns = @JoinColumn(name = "user_username"),
-            inverseJoinColumns = @JoinColumn(name = "roles_role"))
-    private Collection<Role> roles = new ArrayList<>();
+    @NotNull
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private Role role;
 
     public Utilisateur() {
     }
 
-    public String getUsername() {
-        return username;
+    public Long getId() {
+        return id;
     }
 
-    public void setUsername(String username) {
-        this.username = username;
+    public void setId(Long id) {
+        this.id = id;
     }
 
     public String getNom() {
@@ -85,7 +89,7 @@ public abstract class Utilisateur {
     }
 
     public void setEmail(String email) {
-        this.email = email;
+        this.email = email == null ? null : email.trim().toLowerCase(Locale.ROOT);
     }
 
     public String getPassword() {
@@ -96,19 +100,19 @@ public abstract class Utilisateur {
         this.password = password;
     }
 
-    public boolean isActived() {
-        return actived;
+    public boolean isActivated() {
+        return activated;
     }
 
-    public void setActived(boolean actived) {
-        this.actived = actived;
+    public void setActivated(boolean activated) {
+        this.activated = activated;
     }
 
-    public Collection<Role> getRoles() {
-        return roles;
+    public Role getRole() {
+        return role;
     }
 
-    public void setRoles(Collection<Role> roles) {
-        this.roles = roles;
+    public void setRole(Role role) {
+        this.role = role;
     }
 }

@@ -16,7 +16,7 @@
                 <span class="brand-name">Stage<span>Pilot</span></span>
             </div>
 
-            <div class="login-preview" aria-label="Exemple illustratif de suivi d'un stage">
+            <div class="login-preview" aria-label="Aperçu du suivi d'un stage">
                 <span class="preview-caption">Aperçu du suivi</span>
                 <div class="preview-deadline" aria-hidden="true">
                     <span class="deadline-icon"><span class="icon i-calendar"></span></span>
@@ -50,13 +50,13 @@
                     <h1 id="login-title">Bienvenue sur StagePilot</h1>
                     <p>Connectez-vous à votre espace.</p>
                 </div>
-                <div class="alert alert-danger" role="alert" th:if="${param.error}">Identifiant ou mot de passe incorrect.</div>
+                <div class="alert alert-danger" role="alert" th:if="${param.error}">E-mail ou mot de passe incorrect.</div>
                 <form th:action="@{/login}" method="post">
                     <div class="form-group">
-                        <label for="username">Identifiant</label>
+                        <label for="email">E-mail</label>
                         <div class="login-input">
                             <span class="icon i-user" aria-hidden="true"></span>
-                            <input class="form-control" id="username" name="username" placeholder="Votre identifiant" autocomplete="username" required>
+                            <input class="form-control" type="email" id="email" name="email" placeholder="utilisateur@domaine.extension" pattern="^[^\s@]+@(?:[a-zA-Z0-9](?:[a-zA-Z0-9\-]*[a-zA-Z0-9])?\.)+[a-zA-Z]{2,}$" title="Utilisez le format utilisateur@domaine.extension" autocomplete="username" required>
                         </div>
                     </div>
                     <div class="form-group">

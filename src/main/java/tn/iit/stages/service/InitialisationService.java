@@ -13,7 +13,6 @@ import tn.iit.stages.repository.*;
 @Service
 @Transactional
 public class InitialisationService {
-    private final RoleRepository roles;
     private final UtilisateurRepository utilisateurs;
     private final EntrepriseRepository entreprises;
     private final StageRepository stages;
@@ -22,10 +21,9 @@ public class InitialisationService {
     private final ObservationRepository observations;
     private final CompteFactory factory;
 
-    public InitialisationService(RoleRepository roles, UtilisateurRepository utilisateurs,
+    public InitialisationService(UtilisateurRepository utilisateurs,
             EntrepriseRepository entreprises, StageRepository stages, EtapeStageRepository etapes,
             ReunionSuiviRepository reunions, ObservationRepository observations, CompteFactory factory) {
-        this.roles = roles;
         this.utilisateurs = utilisateurs;
         this.entreprises = entreprises;
         this.stages = stages;
@@ -37,36 +35,27 @@ public class InitialisationService {
 
     public void initialiser() {
         if (utilisateurs.count() > 0) return;
-        Role admin = creerRole("ADMIN", "Administrateur pédagogique");
-        Role enseignant = creerRole("ENSEIGNANT", "Enseignant encadrant");
-        Role etudiant = creerRole("ETUDIANT", "Étudiant stagiaire");
-        creerCompte(admin, "admin", "Admin", "Pédagogique", "Admin@2027");
-        Enseignant e1 = (Enseignant) creerCompte(enseignant, "enseignant1", "Amine", "Mansour", "Prof@2027");
-        Enseignant e2 = (Enseignant) creerCompte(enseignant, "enseignant2", "Sonia", "Ben Ali", "Prof@2027");
-        Etudiant a = (Etudiant) creerCompte(etudiant, "etudiant1", "Lina", "Kacem", "Etud@2027");
-        Etudiant b = (Etudiant) creerCompte(etudiant, "etudiant2", "Youssef", "Trabelsi", "Etud@2027");
-        creerCompte(etudiant, "etudiant3", "Nour", "Salah", "Etud@2027");
+        Role admin = Role.ADMIN;
+        Role enseignant = Role.ENSEIGNANT;
+        Role etudiant = Role.ETUDIANT;
+        creerCompte(admin, "admin.pedagogique", "Admin", "Pédagogique", "test.2027");
+        Enseignant e1 = (Enseignant) creerCompte(enseignant, "amine.mansour", "Amine", "Mansour", "test.2027");
+        Enseignant e2 = (Enseignant) creerCompte(enseignant, "sonia.benali", "Sonia", "Ben Ali", "test.2027");
+        Etudiant a = (Etudiant) creerCompte(etudiant, "lina.kacem", "Lina", "Kacem", "test.2027");
+        Etudiant b = (Etudiant) creerCompte(etudiant, "youssef.trabelsi", "Youssef", "Trabelsi", "test.2027");
+        creerCompte(etudiant, "nour.salah", "Nour", "Salah", "test.2027");
         Entreprise x = creerEntreprise("Nova Informatique", "Sfax");
         Entreprise y = creerEntreprise("Tech Solutions", "Tunis");
         creerStage("Application de suivi des demandes", a, e1, x, StatutStage.EN_COURS);
         creerStage("Gestion d'un catalogue de produits", b, e2, y, StatutStage.PLANIFIE);
     }
 
-    private Role creerRole(String nom, String description) {
-        Role role = new Role();
-        role.setRole(nom);
-        role.setDescription(description);
-        return roles.save(role);
-    }
-
-    private Utilisateur creerCompte(Role role, String username, String prenom, String nom, String password) {
+    private Utilisateur creerCompte(Role role, String prefixeEmail, String prenom, String nom, String password) {
         CompteDto dto = new CompteDto();
-        dto.setUsername(username);
         dto.setNom(nom);
         dto.setPrenom(prenom);
-        dto.setEmail(username + "@example.com");
+        dto.setEmail(prefixeEmail + "@gmail.com");
         dto.setPassword(password);
-        dto.setMatricule(username);
         dto.setFormation("Génie informatique");
         dto.setSpecialite("Génie logiciel");
         return utilisateurs.save(factory.creer(dto, role));
@@ -76,7 +65,7 @@ public class InitialisationService {
         Entreprise entreprise = new Entreprise();
         entreprise.setNom(nom);
         entreprise.setAdresse(ville);
-        entreprise.setEmail("contact@example.com");
+        entreprise.setEmail("contact.entreprise@gmail.com");
         return entreprises.save(entreprise);
     }
 
@@ -86,8 +75,10 @@ public class InitialisationService {
         stage.setEtudiant(etudiant);
         stage.setEnseignant(enseignant);
         stage.setEntreprise(entreprise);
-        stage.setDateDebut(java.sql.Date.valueOf("2027-02-01"));
-        stage.setDateFin(java.sql.Date.valueOf("2027-06-30"));
+        java.time.LocalDate debut = statut == StatutStage.EN_COURS
+                ? java.time.LocalDate.now().minusDays(15) : java.time.LocalDate.now().plusDays(35);
+        stage.setDateDebut(java.sql.Date.valueOf(debut));
+        stage.setDateFin(java.sql.Date.valueOf(debut.plusMonths(5)));
         stage.setStatut(statut);
         stage = stages.save(stage);
         for (String libelle : List.of("Cadrage du sujet", "Réalisation", "Finalisation")) {
@@ -101,7 +92,7 @@ public class InitialisationService {
 
     private void creerSuivi(Stage stage) {
         ReunionSuivi reunion = new ReunionSuivi();
-        reunion.setDateReunion(java.sql.Date.valueOf("2027-02-10"));
+        reunion.setDateReunion(java.sql.Date.valueOf(Stage.dateCivile(stage.getDateDebut()).plusDays(9)));
         reunion.setSujet("Réunion de lancement");
         reunion.setCompteRendu("Présentation des objectifs et des livrables.");
         reunion.setStage(stage);

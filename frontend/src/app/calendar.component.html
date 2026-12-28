@@ -36,7 +36,7 @@
           <h3><span class="icon i-calendar" aria-hidden="true"></span>{{meeting.sujet}}</h3>
           <div class="calendar-meeting-actions">
             <button class="btn btn-default icon-btn" type="button" (click)="store.showReunion(meeting)" title="Consulter le compte rendu" aria-label="Consulter le compte rendu"><span class="icon i-eye"></span></button>
-            @if (store.teacher() && store.active()) {
+            @if (store.teacher() && store.meetingsAllowed()) {
               <button class="btn btn-default icon-btn" type="button" [disabled]="store.busy()" (click)="store.openForm('reunions',meeting)" title="Modifier la réunion" aria-label="Modifier la réunion"><span class="icon i-edit"></span></button>
               <button class="btn btn-danger icon-btn" type="button" [disabled]="store.busy()" (click)="store.deleteReunion(meeting)" title="Supprimer la réunion" aria-label="Supprimer la réunion"><span class="icon i-trash"></span></button>
             }

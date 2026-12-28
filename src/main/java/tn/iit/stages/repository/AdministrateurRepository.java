@@ -4,6 +4,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import tn.iit.stages.entity.Administrateur;
 
 
-public interface AdministrateurRepository extends JpaRepository<Administrateur, String> {
+public interface AdministrateurRepository extends JpaRepository<Administrateur, Long> {
 
 }

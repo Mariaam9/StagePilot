@@ -7,6 +7,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.Pattern;
 
 @Entity
 public class Entreprise {
@@ -29,6 +30,8 @@ public class Entreprise {
     @Column(length = 100)
     private String email;
 
+    @Pattern(regexp = "^(?:\\+216)?(?:[9254][0-9]{7}|36[0-9]{6})$|^$",
+            message = "Numéro tunisien de 8 chiffres (9, 2, 5, 36 ou 4), +216 facultatif.")
     @Size(max = 30)
     @Column(length = 30)
     private String telephone;

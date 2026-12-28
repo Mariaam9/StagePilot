@@ -24,21 +24,21 @@
     <span class="field-error" th:errors="*{dateFin}"></span>
 </div>
             <div class="form-group">
-                <label for="usernameEtudiant">Étudiant <span class="required">*</span></label>
-                <input th:if="${stageDto.id != null}" type="hidden" name="usernameEtudiant" th:value="*{usernameEtudiant}">
-                <select class="form-control" th:field="*{usernameEtudiant}" th:disabled="${stageDto.id != null}" required>
+                <label for="etudiantId">Étudiant <span class="required">*</span></label>
+                <input th:if="${stageDto.id != null}" type="hidden" name="etudiantId" th:value="*{etudiantId}">
+                <select class="form-control" th:field="*{etudiantId}" th:disabled="${stageDto.id != null}" required>
                     <option value="">Sélectionner un étudiant</option>
-                    <option th:each="e : ${etudiants}" th:value="${e.username}" th:text="${e.prenom + ' ' + e.nom}"></option>
+                    <option th:each="e : ${etudiants}" th:value="${e.id}" th:text="${e.prenom + ' ' + e.nom}"></option>
                 </select>
-                <span class="field-error" th:errors="*{usernameEtudiant}"></span>
+                <span class="field-error" th:errors="*{etudiantId}"></span>
             </div>
             <div class="form-group">
-                <label for="usernameEnseignant">Enseignant encadrant</label>
-                <select class="form-control" th:field="*{usernameEnseignant}">
+                <label for="enseignantId">Enseignant encadrant</label>
+                <select class="form-control" th:field="*{enseignantId}">
                     <option value="">Non affecté</option>
-                    <option th:each="e : ${enseignants}" th:value="${e.username}" th:text="${e.prenom + ' ' + e.nom}"></option>
+                    <option th:each="e : ${enseignants}" th:value="${e.id}" th:text="${e.prenom + ' ' + e.nom}"></option>
                 </select>
-                <span class="field-error" th:errors="*{usernameEnseignant}"></span>
+                <span class="field-error" th:errors="*{enseignantId}"></span>
             </div>
             <div class="form-group span-full">
                 <label for="entrepriseId">Entreprise <span class="required">*</span></label>

@@ -9,12 +9,11 @@ import tn.iit.stages.entity.*;
 public class CompteMapper {
     public CompteDto versDto(Utilisateur utilisateur) {
         CompteDto dto = new CompteDto();
-        dto.setUsername(utilisateur.getUsername());
+        dto.setId(utilisateur.getId());
         dto.setNom(utilisateur.getNom());
         dto.setPrenom(utilisateur.getPrenom());
         dto.setEmail(utilisateur.getEmail());
         if (utilisateur instanceof Etudiant) {
-            dto.setMatricule(((Etudiant) utilisateur).getMatricule());
             dto.setFormation(((Etudiant) utilisateur).getFormation());
         }
         if (utilisateur instanceof Enseignant) {

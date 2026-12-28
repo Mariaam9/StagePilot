@@ -4,7 +4,7 @@
 <body>
 <main layout:fragment="content">
 <div class="page-heading"><div><h1>Tableau de bord</h1><p>Vue d’ensemble des stages de l’université.</p></div><a class="btn btn-primary" th:href="@{/admin/stages}"><span class="icon i-briefcase" aria-hidden="true"></span> Consulter les stages</a></div>
-<div th:with="total=${parStatut['PLANIFIE'] + parStatut['EN_COURS'] + parStatut['TERMINE'] + parStatut['ANNULE']}">
+<div th:with="total=${parStatut['PLANIFIE'] + parStatut['APPROUVE'] + parStatut['EN_COURS'] + parStatut['TERMINE'] + parStatut['ANNULE']}">
     <div class="metrics-grid">
         <div class="metric-card"><span class="metric-icon icon-blue"><span class="icon i-briefcase" aria-hidden="true"></span></span><div><div class="metric" th:text="${total}">0</div><div class="metric-label">Stages enregistrés</div></div></div>
         <div class="metric-card"><span class="metric-icon icon-indigo"><span class="icon i-clock" aria-hidden="true"></span></span><div><div class="metric" th:text="${parStatut['EN_COURS']}">0</div><div class="metric-label">Stages en cours</div></div></div>
@@ -16,12 +16,13 @@
             <h2>Répartition par statut</h2>
             <div class="progress-chart admin-chart">
                 <div class="donut admin-donut" aria-hidden="true"
-                    th:with="p=${total == 0 ? 0 : parStatut['PLANIFIE'] * 100.0 / total}, c=${total == 0 ? 0 : (parStatut['PLANIFIE'] + parStatut['EN_COURS']) * 100.0 / total}, t=${total == 0 ? 0 : (parStatut['PLANIFIE'] + parStatut['EN_COURS'] + parStatut['TERMINE']) * 100.0 / total}"
-                    th:style="${total == 0 ? 'background:var(--line)' : '--p:' + p + '%;--c:' + c + '%;--t:' + t + '%'}">
+                    th:with="p=${total == 0 ? 0 : parStatut['PLANIFIE'] * 100.0 / total}, a=${total == 0 ? 0 : (parStatut['PLANIFIE'] + parStatut['APPROUVE']) * 100.0 / total}, c=${total == 0 ? 0 : (parStatut['PLANIFIE'] + parStatut['APPROUVE'] + parStatut['EN_COURS']) * 100.0 / total}, t=${total == 0 ? 0 : (parStatut['PLANIFIE'] + parStatut['APPROUVE'] + parStatut['EN_COURS'] + parStatut['TERMINE']) * 100.0 / total}"
+                    th:style="${total == 0 ? 'background:var(--line)' : '--p:' + p + '%;--a:' + a + '%;--c:' + c + '%;--t:' + t + '%'}">
                     <div class="donut-center"><strong th:text="${total}">0</strong><small>stages</small></div>
                 </div>
                 <div class="chart-legend">
                     <div class="legend-row"><span class="legend-dot dot-amber"></span><span>Planifiés</span><strong th:text="${parStatut['PLANIFIE']}">0</strong></div>
+                    <div class="legend-row"><span class="legend-dot dot-approved"></span><span>Approuvés</span><strong th:text="${parStatut['APPROUVE']}">0</strong></div>
                     <div class="legend-row"><span class="legend-dot dot-blue"></span><span>En cours</span><strong th:text="${parStatut['EN_COURS']}">0</strong></div>
                     <div class="legend-row"><span class="legend-dot dot-green"></span><span>Terminés</span><strong th:text="${parStatut['TERMINE']}">0</strong></div>
                     <div class="legend-row"><span class="legend-dot dot-red"></span><span>Annulés</span><strong th:text="${parStatut['ANNULE']}">0</strong></div>

@@ -24,7 +24,7 @@ public class StatistiqueParEnseignant implements StrategieStatistique {
     public Map<String, Long> calculer() {
         Map<String, Long> resultat = new LinkedHashMap<>();
         for (Enseignant e : elements.findAll()) {
-            resultat.put(e.getPrenom() + " " + e.getNom() + " (" + e.getUsername() + ")", stages.compterParEnseignant(e));
+            resultat.put(e.getPrenom() + " " + e.getNom() + " (" + e.getId() + ")", stages.compterParEnseignant(e));
         }
         return resultat;
     }

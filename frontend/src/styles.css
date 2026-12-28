@@ -1,4 +1,3 @@
-/* Le thème partagé avec Thymeleaf est servi par Spring Boot (/css/). */
 app-root, app-stage-page, app-stage-content, app-calendar, app-stage-dialog { display: block; }
 app-status { display: inline-flex; vertical-align: middle; }
 app-metric { display: block; min-width: 0; }

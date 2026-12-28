@@ -6,6 +6,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import tn.iit.stages.dto.*;
 import tn.iit.stages.entity.*;
 import tn.iit.stages.exception.*;
@@ -38,12 +39,15 @@ public class AdminController {
     }
 
     @GetMapping("/comptes/{type}")
-    public String comptes(@PathVariable String type, Model model) {
+    public String comptes(@PathVariable String type, @RequestParam(defaultValue = "") String mc,
+            @RequestParam(defaultValue = "0") int page, Model model) {
         model.addAttribute("role", "admin");
         model.addAttribute("type", type);
-        if ("etudiants".equals(type)) model.addAttribute("comptes", administration.etudiants());
-        else if ("enseignants".equals(type)) model.addAttribute("comptes", administration.enseignants());
-        else return erreur(model, "Type de compte inconnu.");
+        if (!"etudiants".equals(type) && !"enseignants".equals(type)) {
+            return erreur(model, "Type de compte inconnu.");
+        }
+        model.addAttribute("mc", mc.strip());
+        model.addAttribute("pageComptes", administration.rechercherComptes(type, mc, page));
         return "admin/comptes";
     }
 
@@ -53,9 +57,9 @@ public class AdminController {
         return formulaireCompte(type, true, model);
     }
 
-    @GetMapping("/comptes/{type}/{username}/modifier")
-    public String modifierCompte(@PathVariable String type, @PathVariable String username, Model model) {
-        model.addAttribute("compteDto", administration.compte(type, username));
+    @GetMapping("/comptes/{type}/{id}/modifier")
+    public String modifierCompte(@PathVariable String type, @PathVariable Long id, Model model) {
+        model.addAttribute("compteDto", administration.compte(type, id));
         return formulaireCompte(type, false, model);
     }
 
@@ -72,14 +76,18 @@ public class AdminController {
         return "redirect:/admin/comptes/" + type;
     }
 
-    @PostMapping("/comptes/{type}/{username}/supprimer")
-    public String supprimerCompte(@PathVariable String type, @PathVariable String username, Model model) {
+    @PostMapping("/comptes/{type}/{id}/supprimer")
+    public String supprimerCompte(@PathVariable String type, @PathVariable Long id,
+            @RequestParam(defaultValue = "") String mc, @RequestParam(defaultValue = "0") int page,
+            Model model, RedirectAttributes redirect) {
         try {
-            administration.supprimerCompte(type, username);
+            administration.supprimerCompte(type, id);
         } catch (RegleMetierException | EntiteIntrouvableException e) {
             model.addAttribute("erreur", e.getMessage());
-            return comptes(type, model);
+            return comptes(type, mc, page, model);
         }
+        if (!mc.isBlank()) redirect.addAttribute("mc", mc);
+        if (page > 0) redirect.addAttribute("page", page);
         return "redirect:/admin/comptes/" + type;
     }
 
@@ -137,10 +145,23 @@ public class AdminController {
 
     @GetMapping("/stages")
     public String listeStages(@RequestParam(defaultValue = "") String mc,
+            @RequestParam(required = false) StatutStage statut,
+            @RequestParam(required = false) Long etudiantId,
+            @RequestParam(required = false) Long enseignantId,
+            @RequestParam(required = false) Long entrepriseId,
             @RequestParam(defaultValue = "0") int page, Model model) {
         model.addAttribute("role", "admin");
-        model.addAttribute("mc", mc);
-        model.addAttribute("pageStages", stages.rechercher(mc, page));
+        model.addAttribute("mc", mc.strip());
+        model.addAttribute("statut", statut);
+        model.addAttribute("etudiantId", etudiantId);
+        model.addAttribute("enseignantId", enseignantId);
+        model.addAttribute("entrepriseId", entrepriseId);
+        model.addAttribute("statuts", StatutStage.values());
+        model.addAttribute("etudiants", administration.etudiants());
+        model.addAttribute("enseignants", administration.enseignants());
+        model.addAttribute("entreprises", administration.entreprises());
+        model.addAttribute("pageStages", stages.rechercher(mc, statut, etudiantId,
+                enseignantId, entrepriseId, page));
         return "admin/stages";
     }
 

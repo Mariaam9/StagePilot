@@ -1,6 +1,7 @@
 package tn.iit.stages.dto;
 
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 import java.util.Date;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -21,11 +22,11 @@ public class StageDto {
     private Date dateFin;
 
     @NotNull
-    @Size(min = 1, max = 60)
-    private String usernameEtudiant;
+    @Positive
+    private Long etudiantId;
 
-    @Size(min = 0, max = 60)
-    private String usernameEnseignant;
+    @Positive
+    private Long enseignantId;
 
     @NotNull
     private Long entrepriseId;
@@ -65,20 +66,20 @@ public class StageDto {
         this.dateFin = dateFin;
     }
 
-    public String getUsernameEtudiant() {
-        return usernameEtudiant;
+    public Long getEtudiantId() {
+        return etudiantId;
     }
 
-    public void setUsernameEtudiant(String usernameEtudiant) {
-        this.usernameEtudiant = usernameEtudiant;
+    public void setEtudiantId(Long etudiantId) {
+        this.etudiantId = etudiantId;
     }
 
-    public String getUsernameEnseignant() {
-        return usernameEnseignant;
+    public Long getEnseignantId() {
+        return enseignantId;
     }
 
-    public void setUsernameEnseignant(String usernameEnseignant) {
-        this.usernameEnseignant = usernameEnseignant;
+    public void setEnseignantId(Long enseignantId) {
+        this.enseignantId = enseignantId;
     }
 
     public Long getEntrepriseId() {

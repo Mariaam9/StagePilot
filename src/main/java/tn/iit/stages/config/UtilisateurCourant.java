@@ -9,12 +9,16 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class UtilisateurCourant {
-    public String username() {
+    public Long id() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth == null) {
             throw new AccessDeniedException("Authentification requise.");
         }
-        return auth.getName();
+        try {
+            return Long.valueOf(auth.getName());
+        } catch (NumberFormatException e) {
+            throw new AccessDeniedException("Session invalide.");
+        }
     }
 
     public boolean aRole(String role) {

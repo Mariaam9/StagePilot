@@ -10,24 +10,11 @@ import jakarta.validation.constraints.Size;
 @DiscriminatorValue("ETUDIANT")
 public class Etudiant extends Utilisateur {
     @NotNull
-    @Size(min = 1, max = 30)
-    @Column(length = 30)
-    private String matricule;
-
-    @NotNull
     @Size(min = 1, max = 100)
     @Column(length = 100)
     private String formation;
 
     public Etudiant() {
-    }
-
-    public String getMatricule() {
-        return matricule;
-    }
-
-    public void setMatricule(String matricule) {
-        this.matricule = matricule;
     }
 
     public String getFormation() {

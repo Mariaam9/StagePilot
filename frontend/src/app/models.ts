@@ -1,11 +1,11 @@
 export type Role = 'admin' | 'enseignant' | 'etudiant';
-export type StatutStage = 'PLANIFIE' | 'EN_COURS' | 'TERMINE' | 'ANNULE';
+export type StatutStage = 'PLANIFIE' | 'APPROUVE' | 'EN_COURS' | 'TERMINE' | 'ANNULE';
 export type StatutEtape = 'A_VALIDER' | 'VALIDEE' | 'REFUSEE';
 export type Section = 'dashboard' | 'stage' | 'avancements' | 'livrables' | 'reunions' | 'observations';
 export type DetailTab = 'overview' | 'etapes' | 'avancements' | 'livrables' | 'reunions' | 'observations';
 export type ContentKind = DetailTab | 'info' | 'progress' | 'donut' | 'weekly' | 'latest-observation' | 'stage-list';
 
-export interface Session { username: string; nom: string; role: Role; }
+export interface Session { id: number; email: string; nom: string; role: Role; }
 export interface Csrf { header: string; token: string; }
 export interface Stage { id: number; sujet: string; etudiant: string; enseignant: string; entreprise: string; dateDebut: string; dateFin: string; statut: StatutStage; }
 export interface Etape { id: number; libelle: string; statut: StatutEtape; }

@@ -12,12 +12,9 @@
 <div class="surface form-panel">
     <form method="post" th:action="@{/admin/comptes/{type}/enregistrer(type=${type})}" th:object="${compteDto}">
         <input type="hidden" name="creation" th:value="${creation}">
+        <input type="hidden" th:field="*{id}">
         <div class="form-grid">
             <div class="form-group ">
-    <label for="username">Identifiant</label>
-    <input class="form-control" type="text" th:field="*{username}" th:readonly="${!creation}" required placeholder="Identifiant du compte">
-    <span class="field-error" th:errors="*{username}"></span>
-</div><div class="form-group ">
     <label for="nom">Nom <span class="required">*</span></label>
     <input class="form-control" type="text" th:field="*{nom}" required>
     <span class="field-error" th:errors="*{nom}"></span>
@@ -27,15 +24,11 @@
     <span class="field-error" th:errors="*{prenom}"></span>
 </div><div class="form-group ">
     <label for="email">E-mail <span class="required">*</span></label>
-    <input class="form-control" type="email" th:field="*{email}" required>
+    <input class="form-control" type="email" th:field="*{email}" placeholder="utilisateur@domaine.extension" pattern="^[^\s@]+@(?:[a-zA-Z0-9](?:[a-zA-Z0-9\-]*[a-zA-Z0-9])?\.)+[a-zA-Z]{2,}$" title="Utilisez le format utilisateur@domaine.extension" required>
     <span class="field-error" th:errors="*{email}"></span>
 </div>
             <th:block th:if="${type == 'etudiants'}">
                 <div class="form-group ">
-    <label for="matricule">Matricule <span class="required">*</span></label>
-    <input class="form-control" type="text" th:field="*{matricule}" required>
-    <span class="field-error" th:errors="*{matricule}"></span>
-</div><div class="form-group ">
     <label for="formation">Formation <span class="required">*</span></label>
     <input class="form-control" type="text" th:field="*{formation}" required>
     <span class="field-error" th:errors="*{formation}"></span>
@@ -50,7 +43,12 @@
             </th:block>
             <div class="form-group span-full">
                 <label for="password">Mot de passe <span class="required" th:if="${creation}">*</span></label>
-                <input class="form-control" type="password" id="password" name="password" th:required="${creation}" autocomplete="new-password">
+                <div class="account-password-field">
+                    <input class="form-control" type="password" id="password" name="password" th:required="${creation}" autocomplete="new-password">
+                    <button class="account-password-toggle" type="button" aria-controls="password" aria-label="Afficher le mot de passe" title="Afficher le mot de passe" aria-pressed="false" hidden>
+                        <span class="icon i-eye" aria-hidden="true"></span>
+                    </button>
+                </div>
                 <span class="field-error" th:errors="*{password}"></span>
                 <p class="help-block" th:if="${!creation}">Laissez vide pour conserver le mot de passe actuel.</p>
             </div>

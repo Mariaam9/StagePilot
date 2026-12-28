@@ -51,6 +51,17 @@ public class Stage {
     @ManyToOne
     private Entreprise entreprise;
 
+    // Les dates de stage sont des dates civiles, sans heure.
+    public boolean peutDemarrer() {
+        if (statut != StatutStage.APPROUVE || enseignant == null || dateDebut == null || dateFin == null) return false;
+        java.time.LocalDate aujourdHui = java.time.LocalDate.now();
+        return !aujourdHui.isBefore(dateCivile(dateDebut)) && !aujourdHui.isAfter(dateCivile(dateFin));
+    }
+
+    public static java.time.LocalDate dateCivile(Date date) {
+        return new java.sql.Date(date.getTime()).toLocalDate();
+    }
+
     public Stage() {
     }
 

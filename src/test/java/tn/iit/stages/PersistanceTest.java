@@ -16,7 +16,6 @@ class PersistanceTest {
     @Autowired EnseignantRepository enseignants;
     @Autowired EntrepriseRepository entreprises;
     @Autowired UtilisateurRepository utilisateurs;
-    @Autowired RoleRepository roles;
     @Autowired ReunionSuiviRepository reunions;
     @Autowired ObservationRepository observations;
     @Autowired EtapeStageRepository etapes;
@@ -28,18 +27,20 @@ class PersistanceTest {
         assertEquals(3, etudiants.count());
         assertEquals(2, enseignants.count());
         assertEquals(6, utilisateurs.count());
-        assertEquals(3, roles.count());
-        assertInstanceOf(Etudiant.class, utilisateurs.findById("etudiant1").orElseThrow());
-        assertEquals("ETUDIANT", etudiants.findById("etudiant1").orElseThrow().getRoles().iterator().next().getRole());
+        assertEquals(3, Role.values().length);
+        assertInstanceOf(Etudiant.class, utilisateurs.findByEmailIgnoreCase("lina.kacem@gmail.com").orElseThrow());
+        assertEquals(Role.ETUDIANT, etudiants.findByEmailIgnoreCase("lina.kacem@gmail.com").orElseThrow().getRole());
+        assertEquals(Role.ENSEIGNANT, enseignants.findByEmailIgnoreCase("amine.mansour@gmail.com").orElseThrow().getRole());
+        assertEquals(Role.ADMIN, utilisateurs.findByEmailIgnoreCase("admin.pedagogique@gmail.com").orElseThrow().getRole());
     }
 
     @Test
     void rechercheStageEtAffectation() {
-        Etudiant etudiant = etudiants.findById("etudiant1").orElseThrow();
-        Enseignant enseignant = enseignants.findById("enseignant1").orElseThrow();
+        Etudiant etudiant = etudiants.findByEmailIgnoreCase("lina.kacem@gmail.com").orElseThrow();
+        Enseignant enseignant = enseignants.findByEmailIgnoreCase("amine.mansour@gmail.com").orElseThrow();
         assertEquals(1, stages.findByEtudiant(etudiant).size());
         assertEquals(1, stages.findByEnseignant(enseignant).size());
-        assertEquals(1, stages.chercherStagesActifs(etudiant, StatutStage.PLANIFIE, StatutStage.EN_COURS).size());
+        assertEquals(1, stages.chercherStagesActifs(etudiant, java.util.List.of(StatutStage.PLANIFIE, StatutStage.APPROUVE, StatutStage.EN_COURS)).size());
         assertEquals(1, stages.findBySujetLike("%catalogue%", org.springframework.data.domain.PageRequest.of(0, 6)).getTotalElements());
     }
 
@@ -48,14 +49,14 @@ class PersistanceTest {
         assertEquals(1, stages.compterParStatut(StatutStage.EN_COURS));
         assertEquals(1, stages.compterParStatut(StatutStage.PLANIFIE));
         assertEquals(1, stages.compterEtudiantsSansStage());
-        assertEquals(0, stages.compterEtudiantsSansEncadrant(StatutStage.PLANIFIE, StatutStage.EN_COURS));
+        assertEquals(0, stages.compterEtudiantsSansEncadrant(java.util.List.of(StatutStage.PLANIFIE, StatutStage.APPROUVE, StatutStage.EN_COURS)));
         for (Entreprise entreprise : entreprises.findAll()) assertEquals(1, stages.compterParEntreprise(entreprise));
         for (Enseignant enseignant : enseignants.findAll()) assertEquals(1, stages.compterParEnseignant(enseignant));
     }
 
     @Test
     void relationsDeSuivi() {
-        Stage stage = stages.findByEtudiant(etudiants.findById("etudiant1").orElseThrow()).get(0);
+        Stage stage = stages.findByEtudiant(etudiants.findByEmailIgnoreCase("lina.kacem@gmail.com").orElseThrow()).get(0);
         assertEquals(3, etapes.findByStage(stage).size());
         assertEquals(1, reunions.findByStage(stage).size());
         assertEquals(1, observations.findByStage(stage).size());
